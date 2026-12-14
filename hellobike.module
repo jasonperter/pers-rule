@@ -1,0 +1,9 @@
+#!name=哈啰
+#!version=2026.12.14
+
+[Rule]
+DOMAIN,marketingapi.hellobike.com,REJECT
+DOMAIN,admaster-public.51downapp.cn,REJECT
+DOMAIN,mpaasmdap.hellobike.com,REJECT
+DOMAIN,oraclelog.hellobike.cn,REJECT
+DOMAIN,aibrain-decision-flow.hellobike.com,REJECT

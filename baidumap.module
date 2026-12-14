@@ -1,0 +1,28 @@
+#!name=百度地图净化
+#!date=2026-12-14
+
+[Rule]
+
+DOMAIN,afd.baidu.com,REJECT,extended-matching,pre-matching
+DOMAIN,afdconf.baidu.com,REJECT,extended-matching,pre-matching
+
+[URL Rewrite]
+
+^https?:\/\/newclient\.map\.baidu\.com\/client\/phpui\/?\?(?:[^&]*&)*qt=hw(?:&|$) - reject-dict
+^https?:\/\/newclient\.map\.baidu\.com\/client\/phpui2\/?\?(?:[^&]*&)*qt=ads(?:&|$) - reject-dict
+^https?:\/\/newclient\.map\.baidu\.com\/client\/crossmarketing(?:\/|\?|$) - reject-dict
+^https?:\/\/newclient\.map\.baidu\.com\/client\/usersystem\/home\/dynamic(?:\/|\?|$) - reject-dict
+^https?:\/\/newclient\.map\.baidu\.com\/contributor-bus\/bounty\/tips(?:\/|\?|$) - reject-dict
+^https?:\/\/dss0\.bdstatic\.com\/[^?]+\/tam-ogel\/[^?]+\.(?:jpg|mp4)(?:\?|$) - reject
+^https?:\/\/tb1\.bdstatic\.com\/tb\/cms\/ngmis\/adsense\/[^?]+\.jpg(?:\?|$) - reject
+^https?:\/\/newclient\.map\.baidu\.com\/feed\/govui\/rich_content(?:\?|$) - reject-dict
+
+[Body Rewrite]
+
+http-response-jq ^https?:\/\/ugc\.map\.baidu\.com\/(?:[^?]*\/)?govui\/rich_content(?:\?|$) '.data.posts.content=[]'
+http-response-jq ^https?:\/\/newclient\.map\.baidu\.com\/usercenter\/mine\/page(?:\?|$) 'del(.data.sport_card,.data.gold,.data.gold_coin_card,.data.shop)'
+http-response-jq ^https?:\/\/newclient\.map\.baidu\.com\/living\/nearby\/hot-words(?:\?|$) '.Result.data=[]'
+
+[MITM]
+
+hostname = %APPEND% newclient.map.baidu.com, ugc.map.baidu.com, dss0.bdstatic.com, tb1.bdstatic.com

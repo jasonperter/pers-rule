@@ -4,7 +4,6 @@
 [Rule]
 DOMAIN,afd.baidu.com,REJECT
 DOMAIN,afdconf.baidu.com,REJECT
-DOMAIN,miao.baidu.com,REJECT
 DOMAIN,nsclick.baidu.com,REJECT
 DOMAIN,integralwall.baidu.com,REJECT
 DOMAIN-SUFFIX,miaozhen.com,REJECT

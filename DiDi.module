@@ -1,0 +1,38 @@
+#!name=滴滴净化
+#!desc=2026.12.15
+
+[Rule]
+DOMAIN,gwp.xiaojukeji.com,REJECT
+DOMAIN,gwpgz.diditaxi.com.cn,REJECT
+DOMAIN,adtrack.xiaojukeji.com,REJECT
+
+[URL Rewrite]
+^https:\/\/res\.xiaojukeji\.com\/resapi\/activity\/mget(?:\?|$) - reject-dict
+^https:\/\/daijia\.kuaidadi\.com(?::443)?\/gateway\?api=prado\.cms\.delivery\.batch - reject-dict
+^https:\/\/daijia\.kuaidadi\.com(?::443)?\/gateway\?api=prado\.cms\.AggregateDeliveryRemoteService\.aggregateDelivery - reject-dict
+^https:\/\/daijia\.kuaidadi\.com(?::443)?\/gateway\?api=lj\.c\.p\.queryLevelAndRightsStatus - reject-dict
+^https:\/\/daijia\.kuaidadi\.com(?::443)?\/gateway\?api=lj\.cos\.p\.popup - reject-dict
+^https:\/\/api\.udache\.com\/gulfstream\/porsche\/v\d\/pSFCHomePage(?:\?|$) - reject-dict
+^https:\/\/htwkop-st\.xiaojukeji\.com(?::443)?\/gateway\?api=cms\.htw\.delivery\.batch - reject-dict
+^https:\/\/freight\.xiaojukeji\.com(?::443)?\/gateway\?api=freight\.d\.core\.multiDisplayV\d - reject-dict
+
+[Body Rewrite]
+http-response-jq ^https:\/\/as\.xiaojukeji\.com\/ep\/as\/toggles\? 'try (.data |= map(select(.name != "isUseNetConnectivity") | .assign.args.rootca_pin = 0 | .assign.args.sni_list = {})) catch .'
+http-response-jq ^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v\d\/other\/slow\? 'try (delpaths([["data","order_cards","new_loss_banner_card"],["data","order_cards","call_car_card_80"]])) catch .'
+http-response-jq ^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v\d\/core\? 'try (.data.order_cards.nav_list_card.data |= map(select(.nav_id == "dache_anycar" or .nav_id == "carmate" or .nav_id == "driverservice" or .nav_id == "zhandianbashi" or .nav_id == "pincheche" or .nav_id == "bike" or .nav_id == "nav_more_v3")) | .data.disorder_cards.top_nav_list.data.top_nav_info |= map(select(.nav_id == "chu_xing" or .nav_id == "freight_cargo"))) catch .'
+http-response-jq ^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v\d\/other\/fast\? 'try (delpaths([["data","disorder_cards","communicate_card"],["data","disorder_cards","not_login_bottom_bar"],["data","disorder_cards","riding_code_card"],["data","order_cards"],["data","disorder_cards","car_icon","data","icon_info_new_agreement"],["data","disorder_cards","guess_card"],["data","disorder_cards","scene_list_card"]])) catch .'
+http-response-jq ^https:\/\/common\.diditaxi\.com\.cn\/common\/v\d\/usercenter\/layout 'try (.data |= (.instances |= (to_entries | map(select(.key as $k | ["center_base_info_card", "center_tool_card", "center_wallet_finance_card", "center_order_related_card"] | index($k))) | from_entries)) | .data.instances.center_wallet_finance_card.data.view_info |= map(select(.title == "优惠卡券"))) catch .'
+http-response-jq ^https:\/\/api\.udache\.com\/gulfstream\/porsche\/v\d\/dache_homepage_layout\? 'try (if (.data?.instances? | type) == "object" then .data.instances |= (to_entries | map(select(.key | test("feed_back_|dache_main_member|order_container_|dache_main_card_"))) | from_entries) else . end) catch .'
+http-response-jq ^https:\/\/api\.udache\.com\/intercity\/ticket\/api\/v\d\/core\/getFullPageInfoLayout\? 'try (.data.disorder_components |= (map(select(.name == "history_order_card" or .name == "inprogress_order_card" or .name == "station_calendar" or .name == "main_card_v2" or .name == "user_history_order")))) catch .'
+http-response-jq ^https:\/\/daijia\.kuaidadi\.com(?::443)?\/gateway\?api=lj\.cos\.apolloConfig 'try (.data |= map(select(.name != "daijia-memberInfo-config" and .name != "daijia-transfer-share-config"))) catch .'
+http-response-jq ^https:\/\/daijia\.kuaidadi\.com(?::443)?\/gateway\?api=lj\.cos\.apolloToggle 'try (.data |= map(select(.name as $n | {daijia_app_estimate_pre_req_switch:true,daijia_agent_car_picture_check:true,daijia_bluetooth_wifi_degrade_switch:true,daijia_weixin_publish_login:true,daijia_estimate_recommend_degrade_switch:true,daijia_yugu_policy_switch:true,daijia_home_location_guide_switch:true,daijia_estimate_switch:true} | has($n)))) catch .'
+http-response-jq ^https:\/\/api\.udache\.com\/gulfstream\/porsche\/v\d\/bronze\/pinchengle_homepage_layout(?:\?|$) 'try (.data.instances |= with_entries(select(.key == "dacheanycar-certificates-1" or .key == "main-card-1" or .key == "map-1" or .key == "nav-1" or .key == "tool-container-1"))) catch .'
+http-response-jq ^https:\/\/api\.udache\.com\/gulfstream\/porsche\/v\d\/SFCHomeTab\? 'try (.data.tab_list |= map(select(.tab_id == "passenger" or .tab_id == "driver"))) catch .'
+http-response-jq ^https:\/\/htwkop\.xiaojukeji\.com(?::443)?\/gateway\?api=hm\.fa\.querySellCardSummary 'try (if (getpath([]) | has("data")) then .data = {} else . end) catch .'
+http-response-jq ^https:\/\/htwkop\.xiaojukeji\.com(?::443)?\/gateway\?api=hm\.fa\.queryWelfareCenter 'try (if (getpath([]) | has("data")) then .data = {} else . end) catch .'
+http-response-jq ^https:\/\/poi\.map\.xiaojukeji\.com\/mapapi\/startinfo\?api_version 'try (delpaths([["rec_destination"]])) catch .'
+http-response-jq ^https:\/\/poi\.map\.xiaojukeji\.com\/mapapi\/poiinfo\?product_id 'try (delpaths([["rec_destination"]])) catch .'
+http-response-jq ^https:\/\/common\.diditaxi\.com\.cn\/user_common\/itineraryList\? 'try (del(.data.tab_nav[]?.tab_param)) catch .'
+
+[MITM]
+hostname = %APPEND% as.xiaojukeji.com, conf.diditaxi.com.cn, common.diditaxi.com.cn, res.xiaojukeji.com, api.udache.com, daijia.kuaidadi.com, htwkop-st.xiaojukeji.com, htwkop.xiaojukeji.com, freight.xiaojukeji.com, poi.map.xiaojukeji.com

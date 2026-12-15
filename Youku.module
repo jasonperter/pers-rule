@@ -1,39 +1,74 @@
 #!name=优酷去广告
 #!desc=2026.12.15
+#!author=奶思,改Shadowrocket写法自用
 
 [Rule]
 DOMAIN,push.m.youku.com,DIRECT
 DOMAIN,un-acs.youku.com,DIRECT
 DOMAIN,dorangesource.alicdn.com,DIRECT
+DOMAIN-SUFFIX,partner.uc.cn,REJECT
+DOMAIN-SUFFIX,ubixioe.com,REJECT
+DOMAIN-SUFFIX,uczzd.cn,REJECT
+DOMAIN-SUFFIX,ranfenghd.com,REJECT
+DOMAIN-SUFFIX,bgg.baidu.com,REJECT
 DOMAIN,h-adashx.ut.taobao.com,REJECT
-DOMAIN,adx-core.youku.com,REJECT
-DOMAIN,adx-open-service.youku.com,REJECT
-DOMAIN,yk-ssp.ad.youku.com,REJECT
-DOMAIN,cad.youku.com,REJECT
-DOMAIN,ykad-data.youku.com,REJECT
-DOMAIN,adsmind.ugdtimg.com,REJECT
 DOMAIN,nbsdk-baichuan.alicdn.com,REJECT
+DOMAIN,adsmind.ugdtimg.com,REJECT
+DOMAIN,youku-acs.m.taobao.com,REJECT
+DOMAIN-SUFFIX,adx-core.youku.com,REJECT
+DOMAIN-SUFFIX,adx-open-service.youku.com,REJECT
+DOMAIN,rhdc-acs.youku.com,REJECT
+DOMAIN,yk-ssp.ad.youku.com,REJECT
+DOMAIN,ykad-data.youku.com,REJECT
+DOMAIN,cad.youku.com,REJECT
+DOMAIN,ad.mobile.youku.com,REJECT
+DOMAIN-SUFFIX,ad.api.3g.tudou.com,REJECT
+DOMAIN-SUFFIX,ad.api.3g.youku.com,REJECT
+DOMAIN-SUFFIX,ad.api.mobile.youku.com,REJECT
+DOMAIN-SUFFIX,gamex.mobile.youku.com,REJECT
 DOMAIN,m.atm.youku.com,REJECT
 DOMAIN,mc.atm.youku.com,REJECT
 DOMAIN,amdc.m.youku.com,REJECT
-DOMAIN,youku-acs.m.taobao.com,REJECT
+DOMAIN-SUFFIX,p.l.youku.com,REJECT
+DOMAIN-SUFFIX,r.l.youku.com,REJECT
+DOMAIN-SUFFIX,v.l.youku.com,REJECT
+DOMAIN-SUFFIX,p-log.ykimg.com,REJECT
+DOMAIN-SUFFIX,s.p.youku.com,REJECT
+DOMAIN-SUFFIX,tdrec.youku.com,REJECT
+DOMAIN-SUFFIX,zconfig.alibabausercontent.com,REJECT
 
-# ── 弹幕服务：封掉后没有弹幕。需要弹幕就注释掉这两行 ──
-# DOMAIN,dr-danmu.youku.com,REJECT
-# DOMAIN,group-ssl-danmu-ori.youku.com,REJECT
+# ── 广告图 CDN：封面图若出现裂图，优先放开这一条 ──
+DOMAIN-SUFFIX,l.ykimg.com,REJECT
 
-# ── 投屏校验：可能影响 DLNA/投屏，投屏异常优先注释这两行 ──
-DOMAIN,vali-g1.cp31.ott.cibntv.net,REJECT
-DOMAIN,vali-ugc.cp31.ott.cibntv.net,REJECT
+# ── HTTPDNS：若播放首屏变慢或卡顿，先放开这一条（可能引发重试）──
+DOMAIN,httpdns.alicdn.com,REJECT
 
-# ── 运营与会员相关：会员购买/活动异常时优先怀疑这三条 ──
+# ── 测试环境域名，无实际影响 ──
+DOMAIN-SUFFIX,test.ott.youku.com,REJECT
+
+# ── 运营与会员相关：会员购买、签到、活动异常时优先怀疑这三条 ──
 DOMAIN-SUFFIX,iyes.youku.com,REJECT
 DOMAIN,youku-crm-product.youku.com,REJECT
 DOMAIN,pre-acs.youku.com,REJECT
 
-[Body Rewrite]
-http-response-jq ^https:\/\/un-acs\.youku\.com\/gw\/mtop\.youku\.play\.ups\.appinfo\.get 'try (delpaths([["data","data","ad"],["data","data","watermark"],["data","data","ykad"]])) catch .'
-http-response-jq ^https:\/\/push\.m\.youku\.com\/collect-api\/get_push_interval_config_wx(?:\?|$) 'try (delpaths([["data","tipContent"],["data","tipContentNew"]])) catch .'
+# ── 弹幕服务：封掉后没有弹幕。需要弹幕就解除注释 ──
+# DOMAIN,dr-danmu.youku.com,REJECT
+# DOMAIN,group-ssl-danmu-ori.youku.com,REJECT
+
+# ── 投屏校验：投屏/DLNA 异常时优先注释这两行 ──
+DOMAIN,vali-g1.cp31.ott.cibntv.net,REJECT
+DOMAIN,vali-ugc.cp31.ott.cibntv.net,REJECT
+
+[URL Rewrite]
+^https?:\/\/acs\.youku\.com\/gw\/mtop\.youku\.(?:pisp\.scripts\.get|xspace\.play\.position\.preload\.query|xspace\.poplayer\.position\.query) - reject-dict
+
+[Script]
+优酷 = type=http-response, pattern=^https?:\/\/acs\.youku\.com\/gw\/mtop\.youku\.columbus\.(?:gateway\.new\.execute|home\.feed|home\.query|uc\.query|ycp\.query), script-path=https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/cnftp.js, requires-body=true, timeout=60
+优酷底部tab = type=http-response, pattern=^https?:\/\/acs\.youku\.com\/gw\/mtop\.youku\.haidai\.lantern\.appconfig\.get, script-path=https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/cnftp.js, requires-body=true, timeout=60
+优酷青少年模式弹窗 = type=http-response, pattern=^https?:\/\/acs\.youku\.com\/gw\/mtop\.youku\.huluwa\.dispatcher\.youthmode\.config2, script-path=https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/cnftp.js, requires-body=true, timeout=60
+优酷搜索列表 = type=http-response, pattern=^https?:\/\/acs\.youku\.com\/gw\/mtop\.youku\.soku\.yksearch, script-path=https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/cnftp.js, requires-body=true, timeout=60
+优酷热剧弹窗 = type=http-response, pattern=^https?:\/\/push\.m\.youku\.com\/collect-api\/get_push_interval_config_wx\?, script-path=https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/cnftp.js, requires-body=true, timeout=60
+优酷开屏广告 = type=http-response, pattern=^https?:\/\/un-acs\.youku\.com\/gw\/mtop\.youku\.play\.ups\.appinfo\.get, script-path=https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/cnftp.js, requires-body=true, timeout=60
 
 [MITM]
-hostname = %APPEND% push.m.youku.com, un-acs.youku.com
+hostname = %APPEND% acs.youku.com, push.m.youku.com, un-acs.youku.com

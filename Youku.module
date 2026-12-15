@@ -1,0 +1,39 @@
+#!name=优酷去广告
+#!desc=2026.12.15
+
+[Rule]
+DOMAIN,push.m.youku.com,DIRECT
+DOMAIN,un-acs.youku.com,DIRECT
+DOMAIN,dorangesource.alicdn.com,DIRECT
+DOMAIN,h-adashx.ut.taobao.com,REJECT
+DOMAIN,adx-core.youku.com,REJECT
+DOMAIN,adx-open-service.youku.com,REJECT
+DOMAIN,yk-ssp.ad.youku.com,REJECT
+DOMAIN,cad.youku.com,REJECT
+DOMAIN,ykad-data.youku.com,REJECT
+DOMAIN,adsmind.ugdtimg.com,REJECT
+DOMAIN,nbsdk-baichuan.alicdn.com,REJECT
+DOMAIN,m.atm.youku.com,REJECT
+DOMAIN,mc.atm.youku.com,REJECT
+DOMAIN,amdc.m.youku.com,REJECT
+DOMAIN,youku-acs.m.taobao.com,REJECT
+
+# ── 弹幕服务：封掉后没有弹幕。需要弹幕就注释掉这两行 ──
+# DOMAIN,dr-danmu.youku.com,REJECT
+# DOMAIN,group-ssl-danmu-ori.youku.com,REJECT
+
+# ── 投屏校验：可能影响 DLNA/投屏，投屏异常优先注释这两行 ──
+DOMAIN,vali-g1.cp31.ott.cibntv.net,REJECT
+DOMAIN,vali-ugc.cp31.ott.cibntv.net,REJECT
+
+# ── 运营与会员相关：会员购买/活动异常时优先怀疑这三条 ──
+DOMAIN-SUFFIX,iyes.youku.com,REJECT
+DOMAIN,youku-crm-product.youku.com,REJECT
+DOMAIN,pre-acs.youku.com,REJECT
+
+[Body Rewrite]
+http-response-jq ^https:\/\/un-acs\.youku\.com\/gw\/mtop\.youku\.play\.ups\.appinfo\.get 'try (delpaths([["data","data","ad"],["data","data","watermark"],["data","data","ykad"]])) catch .'
+http-response-jq ^https:\/\/push\.m\.youku\.com\/collect-api\/get_push_interval_config_wx(?:\?|$) 'try (delpaths([["data","tipContent"],["data","tipContentNew"]])) catch .'
+
+[MITM]
+hostname = %APPEND% push.m.youku.com, un-acs.youku.com

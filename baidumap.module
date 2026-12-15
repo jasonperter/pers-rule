@@ -2,9 +2,12 @@
 #!desc=2026.12.15
 
 [Rule]
-
-DOMAIN,afd.baidu.com,REJECT,extended-matching,pre-matching
-DOMAIN,afdconf.baidu.com,REJECT,extended-matching,pre-matching
+DOMAIN,afd.baidu.com,REJECT
+DOMAIN,afdconf.baidu.com,REJECT
+DOMAIN,miao.baidu.com,REJECT
+DOMAIN,nsclick.baidu.com,REJECT
+DOMAIN,integralwall.baidu.com,REJECT
+DOMAIN-SUFFIX,miaozhen.com,REJECT
 
 [URL Rewrite]
 ^https?:\/\/newclient\.map\.baidu\.com\/client\/phpui[0-9]*(?:\/)?\?.*qt=(?:hw|ads)(?:&|$) - reject-200
@@ -15,8 +18,8 @@ DOMAIN,afdconf.baidu.com,REJECT,extended-matching,pre-matching
 ^http:\/\/sdk\.1rtb\.net\/ - reject
 
 [Body Rewrite]
-http-response-jq ^https?:\/\/newclient\.map\.baidu\.com\/usercenter\/mine\/page 'if (.data? | type) == "object" then del(.data.sport_card, .data.gold, .data.gold_coin_card, .data.shop) else . end'
-http-response-jq ^https?:\/\/newclient\.map\.baidu\.com\/living\/nearby\/hot-words 'if (.Result? | type) == "object" then .Result.data = [] else . end'
+http-response-jq ^https?:\/\/newclient\.map\.baidu\.com\/usercenter\/mine\/page 'try (if (.data? | type) == "object" then del(.data.sport_card, .data.gold, .data.gold_coin_card, .data.shop) else . end) catch .'
+http-response-jq ^https?:\/\/newclient\.map\.baidu\.com\/living\/nearby\/hot-words 'try (if (.Result? | type) == "object" then .Result.data = [] else . end) catch .'
 
 [MITM]
 hostname = %APPEND% 180.76.76.200, map.baidu.com, newclient.map.baidu.com, client.map.baidu.com, ugc.map.baidu.com, *.map.baidu.com

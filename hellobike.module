@@ -1,5 +1,5 @@
-#!name=哈啰净化
-#!desc=2026.12.15
+#!name=哈啰去广告
+#!desc=2026.12.16；纯原生Shadowrocket语法
 
 [Rule]
 DOMAIN,api-access.pangolin-sdk-toutiao.com,REJECT
@@ -14,3 +14,17 @@ DOMAIN,api-htp.beizi.biz,REJECT
 DOMAIN,sdk.beizi.biz,REJECT
 DOMAIN,marketingapi.hellobike.com,REJECT
 DOMAIN,entertainment.hellobike.com,REJECT
+
+DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT
+DOMAIN-SUFFIX,bytescm.com,REJECT
+DOMAIN,tnc3-alisc1.zijieapi.com,REJECT
+
+[URL Rewrite]
+^https?:\/\/admaster-public\.51downapp\.cn(?::443)?\/ - reject-dict
+^https?:\/\/dc\.sigmob\.cn(?::443)?\/ - reject-dict
+^https?:\/\/mssdk\.volces\.com(?::443)?\/ - reject-dict
+^https?:\/\/log-api\.pangolin-sdk-toutiao(?:-b)?\.com(?::443)?\/ - reject-dict
+^https?:\/\/adashxgc\.ut\.taobao\.com(?::443)?\/ - reject-dict
+
+[MITM]
+hostname = %APPEND% admaster-public.51downapp.cn, dc.sigmob.cn, mssdk.volces.com, log-api.pangolin-sdk-toutiao.com, log-api.pangolin-sdk-toutiao-b.com, adashxgc.ut.taobao.com

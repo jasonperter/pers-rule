@@ -1,5 +1,5 @@
 #!name=京东去广告
-#!desc=2026.12.16
+#!desc=2026.12.16；纯原生Shadowrocket语法
 
 [Rule]
 DOMAIN-SUFFIX,jzt.jd.com,REJECT

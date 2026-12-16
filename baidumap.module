@@ -1,5 +1,5 @@
 #!name=百度地图净化
-#!desc=2026.12.15
+#!desc=2026.12.15；纯原生Shadowrocket语法
 
 [Rule]
 DOMAIN,afd.baidu.com,REJECT

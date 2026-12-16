@@ -1,5 +1,5 @@
 #!name=优酷去广告
-#!desc=2026.12.15
+#!desc=2026.12.15；纯原生Shadowrocket语法
 
 [Rule]
 DOMAIN,push.m.youku.com,DIRECT

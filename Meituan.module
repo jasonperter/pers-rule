@@ -1,15 +1,6 @@
 #!name=美团去广告
 #!desc=2026.12.16；纯原生Shadowrocket语法
 
-[Rule]
-DOMAIN-SUFFIX,ddplus.meituan.net,REJECT
-DOMAIN-SUFFIX,p2.d.meituan.net,REJECT
-DOMAIN-SUFFIX,p10.d.meituan.net,REJECT
-DOMAIN-SUFFIX,p13.d.meituan.net,REJECT
-DOMAIN-SUFFIX,dreport.meituan.net,REJECT
-DOMAIN-SUFFIX,appsec-mobile.meituan.com,REJECT
-DOMAIN-SUFFIX,api-unionid.meituan.com,REJECT
-
 [URL Rewrite]
 ^https?:\/\/wmapi\.meituan\.com(?::80|443)?\/api\/v\d+\/openscreen(?:\?|$) - reject-dict
 ^https?:\/\/wmapi\.meituan\.com(?::80|443)?\/api\/v\d+\/startpicture(?:\?|$) - reject-dict

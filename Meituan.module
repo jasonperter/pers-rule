@@ -1,0 +1,26 @@
+#!name=美团去广告
+#!desc=2026.12.16；纯原生Shadowrocket语法
+
+[Rule]
+DOMAIN-SUFFIX,ddplus.meituan.net,REJECT
+DOMAIN-SUFFIX,p2.d.meituan.net,REJECT
+DOMAIN-SUFFIX,p10.d.meituan.net,REJECT
+DOMAIN-SUFFIX,p13.d.meituan.net,REJECT
+DOMAIN-SUFFIX,dreport.meituan.net,REJECT
+DOMAIN-SUFFIX,appsec-mobile.meituan.com,REJECT
+DOMAIN-SUFFIX,api-unionid.meituan.com,REJECT
+
+[URL Rewrite]
+^https?:\/\/wmapi\.meituan\.com(?::80|443)?\/api\/v\d+\/openscreen(?:\?|$) - reject-dict
+^https?:\/\/wmapi\.meituan\.com(?::80|443)?\/api\/v\d+\/startpicture(?:\?|$) - reject-dict
+^https?:\/\/(?:flowplus|s3plus)\.meituan\.net(?::443)?\/v\d\/mss_\w+\/linglong\/\d+\.(?:gif|jpg|png|mp4)(?:\?|$) - reject-img
+^https?:\/\/img\.meituan\.net(?::443)?\/(?:bizad|brandCpt)\/\w+\.(?:gif|jpg|png|webp)(?:\?|$) - reject-img
+^https?:\/\/ddplus\.meituan\.net(?::443)?\/.*\.(?:gif|jpg|png|mp4)(?:\?|$) - reject-img
+^https?:\/\/s3plus\.meituan\.net(?::443)?\/ocean-blk-index\/index\/blk_conf_\d+\.json(?:\?|$) - reject-dict
+^https?:\/\/s3plus\.meituan\.net(?::443)?\/v\d\/mss_\w+\/(?:brandcpt-vedio|waimai-alita)\/\w+\.zip(?:\?|$) - reject-dict
+
+[Body Rewrite]
+http-response-jq ^https?:\/\/wmapi\.meituan\.com(?::80|443)?\/api\/v\d+\/loadInfo(?:\?|$) 'try (if (.data?.startpicture? | type) == "object" then (if ((.data.startpicture.ad? | type)=="array") then .data.startpicture.ad=[] else . end) | (if ((.data.startpicture.mk? | type)=="array") then .data.startpicture.mk=[] else . end) elif (.data?.startpicture? | type)=="array" then .data.startpicture=[] else . end) catch .'
+
+[MITM]
+hostname = %APPEND% wmapi.meituan.com, flowplus.meituan.net, img.meituan.net, s3plus.meituan.net, ddplus.meituan.net

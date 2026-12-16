@@ -1,5 +1,5 @@
 #!name=得物净化
-#!desc=2026.12.15
+#!desc=2026.12.15；纯原生Shadowrocket语法
 
 [URL Rewrite]
 ^https:\/\/app\.dewu\.com\/api\/v1\/app\/advertisement(?:\/|\?|$) - reject-dict

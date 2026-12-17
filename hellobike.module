@@ -1,5 +1,5 @@
 #!name=哈啰去广告
-#!desc=2026.12.16；纯原生Shadowrocket语法
+#!desc=2026.12.16；Shadowrocket专用
 
 [Rule]
 DOMAIN,api-access.pangolin-sdk-toutiao.com,REJECT

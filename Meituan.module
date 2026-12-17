@@ -1,5 +1,5 @@
 #!name=美团去广告
-#!desc=2026.12.16；纯原生Shadowrocket语法
+#!desc=2026.12.16；Shadowrocket专用
 
 [URL Rewrite]
 ^https?:\/\/wmapi\.meituan\.com(?::80|443)?\/api\/v\d+\/openscreen(?:\?|$) - reject-dict

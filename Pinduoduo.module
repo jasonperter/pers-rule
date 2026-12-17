@@ -1,5 +1,5 @@
 #!name=拼多多去广告净化
-#!desc=2026.12.16；纯原生Shadowrocket语法
+#!desc=2026.12.16；Shadowrocket专用
 
 [Rule]
 DOMAIN,titan.pinduoduo.com,REJECT

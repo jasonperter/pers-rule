@@ -1,5 +1,5 @@
 #!name=省钱快报净化
-#!desc=2026.12.15；纯原生Shadowrocket语法
+#!desc=2026.12.15；Shadowrocket专用
 
 [URL Rewrite]
 ^https:\/\/api\.17gwx\.com\/v2\/base\/app\/ad(?:\?|$) - reject-dict

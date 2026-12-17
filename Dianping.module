@@ -1,5 +1,5 @@
 #!name=大众点评去广告
-#!desc=2026.12.15；纯原生Shadowrocket语法
+#!desc=2026.12.15；Shadowrocket专用
 
 [URL Rewrite]
 ^https?:\/\/103\.37\.155\.60\/fetch - reject

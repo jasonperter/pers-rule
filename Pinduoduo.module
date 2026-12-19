@@ -1,5 +1,5 @@
 #!name=拼多多去广告净化
-#!desc=2026.12.16；Shadowrocket专用
+#!desc=2026.12.19；Shadowrocket专用
 
 [Rule]
 DOMAIN,titan.pinduoduo.com,REJECT
@@ -55,7 +55,7 @@ AND,((DOMAIN,m.pinduoduo.net),(PROTOCOL,UDP),(DST-PORT,443)),REJECT
 (?i)^https?:\/\/api\.pinduoduo\.com(?::443)?\/api\/pdd_live_moore_main_lego\/?(?:\?[^#]*)?$ - reject-dict
 
 [Body Rewrite]
-http-response-jq (?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/alexa\/homepage\/hub\/?(?:\?[^#]*)?$ '(. as $original | try (delpaths([["result","dy_module","irregular_banner_dy"]])) catch $original) | (. as $original | try (delpaths([["result","icon_set"]])) catch $original) | (. as $original | try (delpaths([["result","search_bar_hot_query"]])) catch $original) | (. as $original | try (if (.result.bottom_tabs | type) == "array" then .result.bottom_tabs |= map(. as $item | try (select((.link == "index.html") or (.link == "chat_list.html") or (.link == "personal.html"))) catch $item) else . end | if (.result.buffer_bottom_tabs | type) == "array" then .result.buffer_bottom_tabs |= map(. as $item | try (select((.link == "index.html") or (.link == "chat_list.html") or (.link == "personal.html"))) catch $item) else . end | if (.result.all_top_opts | type) == "array" then .result.all_top_opts |= map(if type == "object" then del(.selected_image,.image,.height,.width) else . end) else . end) catch $original)'
+http-response-jq (?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/alexa\/homepage\/hub(?:\/[^?#]*)?(?:\?[^#]*)?$ '(. as $original | try (delpaths([["result","dy_module","irregular_banner_dy"]])) catch $original) | (. as $original | try (delpaths([["result","icon_set"]])) catch $original) | (. as $original | try (delpaths([["result","search_bar_hot_query"]])) catch $original) | (. as $original | try (if (.result.bottom_tabs | type) == "array" then .result.bottom_tabs |= map(. as $item | try (select((.link == "index.html") or (.link == "chat_list.html") or (.link == "personal.html"))) catch $item) else . end | if (.result.buffer_bottom_tabs | type) == "array" then .result.buffer_bottom_tabs |= map(. as $item | try (select((.link == "index.html") or (.link == "chat_list.html") or (.link == "personal.html"))) catch $item) else . end | if (.result.all_top_opts | type) == "array" then .result.all_top_opts |= map(if type == "object" then del(.selected_image,.image,.height,.width) else . end) else . end) catch $original)'
 http-response-jq (?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/search\/?(?:\?[^#]*)?$ '(. as $original | try (delpaths([["expansion"]])) catch $original)'
 http-response-jq (?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/philo\/personal\/hub\/?(?:\?[^#]*)?$ '(. as $original | try (delpaths([["monthly_card_entrance"]])) catch $original) | (. as $original | try (delpaths([["personal_center_style_v2_vo"]])) catch $original) | (. as $original | try (delpaths([["icon_set","icons"]])) catch $original) | (. as $original | try (delpaths([["icon_set","top_personal_icons"]])) catch $original) | (. as $original | try (delpaths([["personal_banner"]])) catch $original)'
 http-response-jq (?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/oak\/integration\/render\/?(?:\?[^#]*)?$ '(. as $original | try (delpaths([["bottom_section_list"]])) catch $original) | (. as $original | try (delpaths([["ui","bottom_section"]])) catch $original) | (. as $original | try (delpaths([["ui","live_section","float_info"]])) catch $original)'
@@ -64,6 +64,12 @@ http-response-jq (?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/order\/ '(. as $or
 http-response-jq (?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/aristotle\/order_list_v4\/?(?:\?[^#]*)?$ '(. as $original | try (if (.orders | type) == "array" then .orders |= map(. as $order | try (if (.order_buttons | type) == "array" then .order_buttons |= map(if type == "object" then del(.order_growth_tip) else . end) else . end) catch $order) else . end) catch $original)'
 http-response (?i)^https?:\/\/m\.pinduoduo\.net(?::443)?\/mdkd\/package\/?\?(?:[^#?&]+&)*from_app_scan(?:=[^&#]*)?(?:&[^#]*)?$ (<style\b[^>]*>)([\s\S]*?)(<\/style\s*>) $1$2[class~=index_gif-container],[class^=index_gif-container__],[class~=index_goods-list-big-container],[class^=index_goods-list-big-container__]{display:none!important}$3
 http-response (?i)^https?:\/\/m\.pinduoduo\.net(?::443)?\/mdkd\/package\/?\?(?:[^#?&]+&)*from_app_scan(?:=[^&#]*)?(?:&[^#]*)?$ <\/head\s*> <style>[class~=index_gif-container],[class^=index_gif-container__],[class~=index_goods-list-big-container],[class^=index_goods-list-big-container__]{display:none!important}</style></head>
+
+[Header Rewrite]
+http-response ^https?:\/\/api\.pinduoduo\.com(?::443)?\/api\/(?:alexa\/homepage\/hub(?:\/[^?#]*)?|philo\/personal\/hub|oak\/integration\/render|caterham\/v3\/query\/order_detail_group|aristotle\/order_list_v4)\/?(?:\?[^#]*)?$ header-del Cache-Control
+http-response ^https?:\/\/api\.pinduoduo\.com(?::443)?\/api\/(?:alexa\/homepage\/hub(?:\/[^?#]*)?|philo\/personal\/hub|oak\/integration\/render|caterham\/v3\/query\/order_detail_group|aristotle\/order_list_v4)\/?(?:\?[^#]*)?$ header-add Cache-Control no-store
+http-response ^https?:\/\/api\.pinduoduo\.com(?::443)?\/(?:search|order)(?:\/|\?|$) header-del Cache-Control
+http-response ^https?:\/\/api\.pinduoduo\.com(?::443)?\/(?:search|order)(?:\/|\?|$) header-add Cache-Control no-store
 
 [MITM]
 hostname = %APPEND% api.pinduoduo.com, m.pinduoduo.net

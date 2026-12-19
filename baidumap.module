@@ -4,31 +4,9 @@
 [Rule]
 DOMAIN,afd.baidu.com,REJECT
 DOMAIN,afdconf.baidu.com,REJECT
-# DOMAIN,miao.baidu.com,REJECT
 DOMAIN,nsclick.baidu.com,REJECT
 DOMAIN,integralwall.baidu.com,REJECT
 DOMAIN-SUFFIX,miaozhen.com,REJECT
-# DOMAIN,lc.map.baidu.com,REJECT
-
-DOMAIN-SUFFIX,1rtb.net,REJECT
-DOMAIN-SUFFIX,ubixioe.com,REJECT
-DOMAIN-SUFFIX,advlion.com,REJECT
-DOMAIN-SUFFIX,mentamob.com,REJECT
-DOMAIN-SUFFIX,statisticslinks.com,REJECT
-DOMAIN-SUFFIX,vlion.cn,REJECT
-DOMAIN-SUFFIX,adukwai.com,REJECT
-DOMAIN-SUFFIX,massx.com,REJECT
-DOMAIN-SUFFIX,yunxish.com,REJECT
-DOMAIN-SUFFIX,iggrowth.cn,REJECT
-DOMAIN-SUFFIX,adwangmai.com,REJECT
-DOMAIN-SUFFIX,66mobi.com,REJECT
-DOMAIN-SUFFIX,zhangyuyidong.cn,REJECT
-DOMAIN-SUFFIX,qchannel01.cn,REJECT
-DOMAIN-SUFFIX,qchannel03.cn,REJECT
-DOMAIN-SUFFIX,whongtec.com,REJECT
-DOMAIN-SUFFIX,gdt.qq.com,REJECT
-DOMAIN,sdk.e.qq.com,REJECT
-DOMAIN,sdkquic.e.qq.com,REJECT
 
 [URL Rewrite]
 ^https?:\/\/newclient\.map\.baidu\.com\/client\/phpui[0-9]*(?:\/)?\?.*qt=(?:hw|ads)(?:&|$) - reject-200
@@ -37,15 +15,15 @@ DOMAIN,sdkquic.e.qq.com,REJECT
 ^https?:\/\/newclient\.map\.baidu\.com\/client\/usersystem\/home\/dynamic - reject-200
 ^https?:\/\/newclient\.map\.baidu\.com\/contributor-bus\/bounty\/tips - reject-200
 ^http:\/\/sdk\.1rtb\.net\/ - reject
-
 ^https?:\/\/ecom\.map\.baidu\.com\/ad-ops\/afd\/ - reject-dict
 ^https?:\/\/newclient\.map\.baidu\.com\/grow-engine\/api\/common\/userHome(?:[/?]|$) - reject-dict
 ^https?:\/\/newclient\.map\.baidu\.com\/virtualassets\/skin\/ucenterrecommend(?:[/?]|$) - reject-dict
 ^https?:\/\/newclient\.map\.baidu\.com\/feed-server\/activity\/task_init(?:[/?]|$) - reject-dict
+^https?:\/\/newclient\.map\.baidu\.com\/living\/growth\/resource\/ - reject-dict
 
 [Body Rewrite]
-http-response-jq ^https?:\/\/newclient\.map\.baidu\.com\/usercenter\/mine\/page(?:[/?]|$) 'try (if (.data? | type) == "object" then del(.data.sport_card, .data.gold, .data.gold_coin_card, .data.shop) else . end) catch .'
+http-response-jq ^https?:\/\/newclient\.map\.baidu\.com\/usercenter\/mine\/page(?:[/?]|$) 'try (if (.data? | type) == "object" then (del(.data.sport_card, .data.gold, .data.gold_coin_card, .data.shop, .data.finance, .data.voice, .data.voice_card, .data.car, .data.recommend_car, .data.caricon, .data.new_user_entrance, .data.new_user_act, .data.street_view_card, .data.truck, .data.corner_marks) | .data.card_list = []) else . end) catch .'
 http-response-jq ^https?:\/\/newclient\.map\.baidu\.com\/living\/nearby\/hot-words(?:[/?]|$) 'try (if (.Result? | type) == "object" then .Result.data = [] else . end) catch .'
 
 [MITM]
-hostname = %APPEND% 180.76.76.200, map.baidu.com, newclient.map.baidu.com, client.map.baidu.com, ugc.map.baidu.com, ecom.map.baidu.com, *.map.baidu.com
+hostname = %APPEND% 180.76.76.200, map.baidu.com, newclient.map.baidu.com, client.map.baidu.com, ugc.map.baidu.com, ecom.map.baidu.com, appnavi.baidu.com, *.map.baidu.com

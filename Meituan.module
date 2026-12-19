@@ -1,7 +1,8 @@
-#!name=美团去广告
-#!desc=2026.12.16；Shadowrocket专用
+#!name=美团大众点评去广告
+#!desc=2026.12.19；Shadowrocket专用
 
 [URL Rewrite]
+
 ^https?:\/\/wmapi\.meituan\.com(?::80|443)?\/api\/v\d+\/openscreen(?:\?|$) - reject-dict
 ^https?:\/\/wmapi\.meituan\.com(?::80|443)?\/api\/v\d+\/startpicture(?:\?|$) - reject-dict
 ^https?:\/\/(?:flowplus|s3plus)\.meituan\.net(?::443)?\/v\d\/mss_\w+\/linglong\/\d+\.(?:gif|jpg|png|mp4)(?:\?|$) - reject-img
@@ -10,8 +11,29 @@
 ^https?:\/\/s3plus\.meituan\.net(?::443)?\/ocean-blk-index\/index\/blk_conf_\d+\.json(?:\?|$) - reject-dict
 ^https?:\/\/s3plus\.meituan\.net(?::443)?\/v\d\/mss_\w+\/(?:brandcpt-vedio|waimai-alita)\/\w+\.zip(?:\?|$) - reject-dict
 
+^https?:\/\/103\.37\.155\.60\/fetch - reject
+^https?:\/\/catdot\.dianping\.com\/broker-service\/hijack - reject
+^https?:\/\/mapi\.dianping\.com\/mapi\/operating\/(?:indexopsmodules|loadsplashconfig) - reject
+^https?:\/\/mapi\.dianping\.com\/wdrpreload\/userprediction - reject
+^https?:\/\/mapi\.dianping\.com\/adshopping - reject
+^https?:\/\/p\.meituan\.com\/api\/privacy\/config - reject
+^https?:\/\/www\.dpfile\.com\/app\/fecommonservice-lottie\/ugc-write-done\/media - reject
+^https?:\/\/www\.dpfile\.com\/picasso\/picasso-qa\/src\/AnswerList\/AnswerList-bundle - reject
+^https?:\/\/www\.dpfile\.com\/sc\/indexpromotion - reject
+^https?:\/\/catfront\.dianping\.com\/api\/metric\?v=\d&p=rn_gcbu_mrn-joy-poidetail - reject
+^https?:\/\/awp-assets\.meituan\.net\/hfe\/fep\/\w+\.json - reject
+^https?:\/\/mapi\.dianping\.com\/mapi\/intelliindex - reject-dict
+^https?:\/\/rms\.meituan\.com\/api\/v\d+\/rmsmina\/c\/queryWechatAdvertisement - reject-dict
+^https?:\/\/p\d\.meituan\.net\/nrpresourcevenus\/\w+\.gif - reject-img
+^https?:\/\/p\d\.meituan\.net\/travelcube\/(?!c129a661)\w+\.gif - reject-img
+
+^https?:\/\/s3plus\.meituan\.net\/ocean-blk-index\/index\/blk_conf - reject
+^https?:\/\/ddplus\.meituan\.net\/v\d\/mss_\w+\/(?:ehc|titansx|ddblue|edfu)\/ - reject
+^https?:\/\/img\.meituan\.net\/(?:dpmobile|goodsawardpic)\/.*(?:\.gif|[?&]lossless=1) - reject-img
+
 [Body Rewrite]
 http-response-jq ^https?:\/\/wmapi\.meituan\.com(?::80|443)?\/api\/v\d+\/loadInfo(?:\?|$) 'try (if (.data?.startpicture? | type) == "object" then (if ((.data.startpicture.ad? | type)=="array") then .data.startpicture.ad=[] else . end) | (if ((.data.startpicture.mk? | type)=="array") then .data.startpicture.mk=[] else . end) elif (.data?.startpicture? | type)=="array" then .data.startpicture=[] else . end) catch .'
+http-response ^https?:\/\/ddplus\.meituan\.net\/v\d\/mss_\w+\/picassovc function\s+WedgetCard function/*x*/WedgetCard0
 
 [MITM]
-hostname = %APPEND% wmapi.meituan.com, flowplus.meituan.net, img.meituan.net, s3plus.meituan.net, ddplus.meituan.net
+hostname = %APPEND% wmapi.meituan.com, flowplus.meituan.net, img.meituan.net, s3plus.meituan.net, ddplus.meituan.net, 103.37.155.60, *.dianping.com, p.meituan.com, rms.meituan.com, www.dpfile.com, awp-assets.meituan.net, p*.meituan.net

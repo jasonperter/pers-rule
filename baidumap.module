@@ -25,5 +25,8 @@ DOMAIN-SUFFIX,miaozhen.com,REJECT
 http-response-jq ^https?:\/\/newclient\.map\.baidu\.com\/usercenter\/mine\/page(?:[/?]|$) 'try (if (.data? | type) == "object" then (del(.data.sport_card, .data.gold, .data.gold_coin_card, .data.shop, .data.finance, .data.voice, .data.voice_card, .data.car, .data.recommend_car, .data.caricon, .data.new_user_entrance, .data.new_user_act, .data.street_view_card, .data.truck, .data.corner_marks) | .data.card_list = []) else . end) catch .'
 http-response-jq ^https?:\/\/newclient\.map\.baidu\.com\/living\/nearby\/hot-words(?:[/?]|$) 'try (if (.Result? | type) == "object" then .Result.data = [] else . end) catch .'
 
+[Header Rewrite]
+http-response ^https?:\/\/newclient\.map\.baidu\.com\/usercenter\/mine\/page(?:[/?]|$) header-replace Cache-Control no-store
+
 [MITM]
 hostname = %APPEND% 180.76.76.200, map.baidu.com, newclient.map.baidu.com, client.map.baidu.com, ugc.map.baidu.com, ecom.map.baidu.com, appnavi.baidu.com, *.map.baidu.com

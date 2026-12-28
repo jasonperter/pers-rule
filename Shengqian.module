@@ -1,5 +1,5 @@
 #!name=省钱快报净化
-#!desc=2026.12.15；Shadowrocket专用
+#!desc=2026.12.28；Shadowrocket专用
 
 [URL Rewrite]
 ^https:\/\/api\.17gwx\.com\/v2\/base\/app\/ad(?:\?|$) - reject-dict
@@ -8,7 +8,7 @@
 ^https:\/\/api\.17gwx\.com\/v2\/homepage\/feed\/similarList(?:\?|$) - reject-dict
 
 [Body Rewrite]
-http-response-jq ^https:\/\/api\.17gwx\.com\/operate\/elements(?:\?|$) 'try (if (.data? | type) == "object" then .data |= with_entries(select(.key | test("home_mid_many|home_mid_banner_multi|user_center_slide_show_pic|newfeed_detail_oper_middle|main_rebate_banner|zhekou_coupon_detail_oper|zhekou_jdcoupon_detail_oper|zhekou_vipcoupon_detail_oper|zhekou_pddcoupon_detail_oper") | not)) else . end) catch .'
+http-response-jq ^https:\/\/api\.17gwx\.com\/operate\/elements(?:\?|$) 'try (if (.data? | type) == "object" then .data |= with_entries(select(.key | test("home_mid_many|home_mid_banner_multi|user_center_slide_show_pic|newfeed_detail_oper_middle|main_rebate_banner") | not)) else . end) catch .'
 
 [MITM]
 hostname = %APPEND% api.17gwx.com

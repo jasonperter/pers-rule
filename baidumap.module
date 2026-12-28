@@ -1,12 +1,20 @@
 #!name=百度地图净化
-#!desc=2026.12.24；Shadowrocket专用
+#!desc=2026.12.28；Shadowrocket专用
 
 [Rule]
 DOMAIN,afd.baidu.com,REJECT
 DOMAIN,afdconf.baidu.com,REJECT
 DOMAIN,nsclick.baidu.com,REJECT
 DOMAIN,integralwall.baidu.com,REJECT
+DOMAIN,mobads.baidu.com,REJECT
+DOMAIN,mobads-logs.baidu.com,REJECT
+DOMAIN,mobads-pre-config.cdn.bcebos.com,REJECT
+DOMAIN,cpro.baidustatic.com,REJECT
 DOMAIN-SUFFIX,miaozhen.com,REJECT
+DOMAIN,httpdns.baidubce.com,REJECT
+DOMAIN,httpsdns.baidu.com,REJECT
+DOMAIN,ecom.map.baidu.com,REJECT
+DOMAIN,bz-ipdx.baidu.com,REJECT
 
 DOMAIN-SUFFIX,1rtb.net,REJECT
 DOMAIN-SUFFIX,ubixioe.com,REJECT
@@ -27,15 +35,29 @@ DOMAIN-SUFFIX,whongtec.com,REJECT
 DOMAIN-SUFFIX,gdt.qq.com,REJECT
 DOMAIN,sdk.e.qq.com,REJECT
 DOMAIN,sdkquic.e.qq.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT
+DOMAIN-SUFFIX,ad.zijieapi.com,REJECT
+DOMAIN-SUFFIX,open.e.kuaishou.com,REJECT
+DOMAIN-SUFFIX,adapi.izuiyou.com,REJECT
+DOMAIN-SUFFIX,api.htp.hubcloud.com.cn,REJECT
+DOMAIN-SUFFIX,sdk.beizi.biz,REJECT
+DOMAIN-SUFFIX,api-htp.beizi.biz,REJECT
+DOMAIN-SUFFIX,adx-os.anythinktech.com,REJECT
+DOMAIN-SUFFIX,api.ad.xiaomi.com,REJECT
+DOMAIN-SUFFIX,sdk.meishu.cn,REJECT
+DOMAIN-SUFFIX,ad.qumeng.com,REJECT
+DOMAIN,cpc-service-square.58iclick.com,REJECT
+DOMAIN-SUFFIX,api.wangmai.cn,REJECT
+
+AND,((DOMAIN-SUFFIX,map.baidu.com),(PROTOCOL,UDP),(DST-PORT,443)),REJECT
+AND,((DOMAIN,yongche.baidu.com),(PROTOCOL,UDP),(DST-PORT,443)),REJECT
 
 [URL Rewrite]
 ^https?:\/\/newclient\.map\.baidu\.com\/client\/phpui[0-9]*(?:\/)?\?.*qt=(?:hw|ads)(?:&|$) - reject-200
-^https?:\/\/[^\/]*map\.baidu\.com\/.*govui\/rich_content - reject-200
 ^https?:\/\/newclient\.map\.baidu\.com\/client\/crossmarketing - reject-200
 ^https?:\/\/newclient\.map\.baidu\.com\/client\/usersystem\/home\/dynamic - reject-200
-^https?:\/\/newclient\.map\.baidu\.com\/contributor-bus\/bounty\/tips - reject-200
 ^http:\/\/sdk\.1rtb\.net\/ - reject
-^https?:\/\/ecom\.map\.baidu\.com\/ad-ops\/afd\/ - reject-dict
 ^https?:\/\/newclient\.map\.baidu\.com\/grow-engine\/api\/common\/userHome(?:[/?]|$) - reject-dict
 ^https?:\/\/newclient\.map\.baidu\.com\/virtualassets\/skin\/ucenterrecommend(?:[/?]|$) - reject-dict
 ^https?:\/\/newclient\.map\.baidu\.com\/feed-server\/activity\/task_init(?:[/?]|$) - reject-dict
@@ -47,12 +69,25 @@ DOMAIN,sdkquic.e.qq.com,REJECT
 ^https?:\/\/newclient\.map\.baidu\.com\/pic\/newvector\/topic_map\/ - reject
 ^https?:\/\/appnavi\.baidu\.com\/statistics\/send - reject
 
+^https?:\/\/lbsugc\.cdn\.bcebos\.com\/ad_ops\/ - reject-img
+^https?:\/\/map-push\.cdn\.bcebos\.com\/0a90a35786360906817193cf161afd00\.png(?:\?|$) - reject-img
+
 [Body Rewrite]
-http-response-jq ^https?:\/\/newclient\.map\.baidu\.com\/usercenter\/mine\/page(?:[/?]|$) 'try (if (.data? | type) == "object" then (del(.data.sport_card, .data.gold, .data.gold_coin_card, .data.shop, .data.finance, .data.voice, .data.voice_card, .data.car, .data.recommend_car, .data.caricon, .data.new_user_entrance, .data.new_user_act, .data.street_view_card, .data.truck, .data.corner_marks) | .data.card_list = []) else . end) catch .'
+http-response-jq ^https?:\/\/newclient\.map\.baidu\.com\/usercenter\/mine\/page(?:[/?]|$) 'try (if (.data? | type) == "object" then .data |= (.corner_marks = null | .gold = null | .finance = null | .new_user_act = null | .new_user_entrance = null | (if (((.gold_coin_card? | type) == "object") or ((.gold_coin_card? | type) == "null")) then .gold_coin_card = {coin:null,money:null,card_data:[]} else .gold_coin_card = null end) | (if (.avatar_data? | type) == "object" then .avatar_data |= (.display_bubble = 0 | .bubble_status = 0) else . end) | .car = null | .recommend_car = null | .gas_station = null | .charge_station = null | .parking = null | .truck = null | (if (.oil_price? | type) == "array" then .oil_price = [] else . end) | .voice = null | .voice_card = null | .caricon = null | .sport_card = null | .street_view_card = null | .shop = null | (if (.card_list? | type) == "array" then .card_list |= map(select(. != "gold" and . != "car" and . != "voice" and . != "ugc")) else . end)) else . end) catch .'
+http-response-jq ^https?:\/\/[^\/]*map\.baidu\.com\/.*govui\/rich_content 'try (if (.data? | type) == "object" then .data.posts = {content:[{content_type:"feedback",data_type:"none",unique_id:"0",cover:{src:""}}],remain_num:0,title:""} | .data.themes = {content:[{md5:"bm_empty_tab",selected:true,name:"",title:"",col:2,query:{topic:""}}],iconExist:false,labelStyle:false,themeShow:false} else . end) catch .'
+http-response-jq ^https?:\/\/newclient\.map\.baidu\.com\/contributor-bus\/bounty\/tips(?:[/?]|$) 'try (if (type == "object") then {code:0,msg:"",data:{status:0,detail:null}} else . end) catch .'
+http-response-jq ^https?:\/\/newclient\.map\.baidu\.com\/client\/noticebar\/get(?:[/?]|$) 'try (if (type == "object") then {content:{data_type:0,data:null,multi_data:[]}} else . end) catch .'
 http-response-jq ^https?:\/\/newclient\.map\.baidu\.com\/living\/nearby\/hot-words(?:[/?]|$) 'try (if (.Result? | type) == "object" then .Result.data = [] else . end) catch .'
+http-response-jq ^https?:\/\/yongche\.baidu\.com\/gomarketing\/api\/activity\/pulldownnotice(?:[/?]|$) 'try (if (.data? | type) == "object" then .data |= ((if (.promo_push_common? | type) == "array" then .promo_push_common = [] else . end) | (if (.promo_push_activity? | type) == "array" then .promo_push_activity = [] else . end)) else . end) catch .'
+http-response-jq ^https?:\/\/yongche\.baidu\.com\/gomarketing\/api\/popup\/getentrancecordovaurl(?:[/?]|$) 'try (if (.data? | type) == "object" then .data |= ((if (.promo_push_activity? | type) == "array" then .promo_push_activity = [] else . end) | (if has("operate_icon") then .operate_icon = null else . end) | (if has("is_show_ad_banner") then .is_show_ad_banner = 0 else . end)) else . end) catch .'
+http-response-jq ^https?:\/\/yongche\.baidu\.com\/goorder\/passenger\/operationgirdle(?:[/?]|$) 'try (if ((.data? | type) == "object") and ((.data.girdle_list? | type) == "array") then .data.girdle_list = [] else . end) catch .'
+http-response-jq ^https?:\/\/yongche\.baidu\.com\/goorder\/passenger\/cobuild\/pull(?:[/?]|$) 'try (if (.data? | type) == "object" then .data |= ((if ((.talos_card? | type) == "object") and ((.talos_card.card_list? | type) == "array") then .talos_card.card_list = [] else . end) | (if has("co_build_question") then .co_build_question = null else . end)) else . end) catch .'
+http-response-jq ^https?:\/\/yongche\.baidu\.com\/marketing\/activity\/activitycard(?:[/?]|$) 'try (if (.data? | type) == "object" then .data |= ((if (.card_list? | type) == "array" then .card_list = [] else . end) | (if has("operate_icon") then .operate_icon = null else . end)) else . end) catch .'
+http-response-jq ^https?:\/\/yongche\.baidu\.com\/goorder\/passenger\/baseinfo(?:[/?]|$) 'try (if (.data? | type) == "object" then .data |= ((if has("discount") then .discount = null else . end) | (if ((.bubble_icon? | type) == "object") and (((.bubble_icon.icon? // "") != "") or ((.bubble_icon.jump_url? // "") != "")) then .bubble_icon = {icon:"",jump_url:"",activity_id:0} else . end) | (if has("discount_desc") then .discount_desc = "" else . end)) else . end) catch .'
+http-response-jq ^https?:\/\/navimso\.map\.baidu\.com\/mso\/scene_engine\/navi_resource(?:[/?]|$) 'try (if (.data.scene_array? | type) == "object" then del(.data.scene_array.rr_show_start_nav_tag) else . end) catch .'
 
 [Header Rewrite]
 http-response ^https?:\/\/newclient\.map\.baidu\.com\/usercenter\/mine\/page(?:[/?]|$) header-replace Cache-Control no-store
 
 [MITM]
-hostname = %APPEND% 180.76.76.200, map.baidu.com, newclient.map.baidu.com, client.map.baidu.com, ugc.map.baidu.com, ecom.map.baidu.com, appnavi.baidu.com, *.map.baidu.com
+hostname = %APPEND% 180.76.76.200, map.baidu.com, newclient.map.baidu.com, client.map.baidu.com, ugc.map.baidu.com, ecom.map.baidu.com, appnavi.baidu.com, yongche.baidu.com, map-push.cdn.bcebos.com, lbsugc.cdn.bcebos.com, *.map.baidu.com

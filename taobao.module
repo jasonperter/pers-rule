@@ -1,5 +1,5 @@
 #!name=淘宝去广告
-#!desc=2026.12.29；Shadowrocket专用
+#!desc=2026.12.29b；Shadowrocket专用
 
 [Rule]
 DOMAIN-SUFFIX,simba.taobao.com,REJECT

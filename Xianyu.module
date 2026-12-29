@@ -7,7 +7,16 @@ DOMAIN,amdc.m.goofish.com,REJECT
 DOMAIN,amdc.m.taobao.com,REJECT
 URL-REGEX,^http:\/\/[^\/]+\/amdc\/mobileDispatch,REJECT
 URL-REGEX,^https?:\/\/ossgw\.alicdn\.com\/creatives-assets\/,REJECT
-DOMAIN,adashx.m.taobao.com,REJECT
-DOMAIN,adashxgc.ut.taobao.com,REJECT
-DOMAIN,h-adashx.ut.taobao.com,REJECT
 DOMAIN-SUFFIX,goofish.com,DIRECT
+
+[Body Rewrite]
+http-response-jq ^https?:\/\/(?:g-)?acs\.m\.goofish\.com(?::(?:80|443))?\/gw\/mtop\.taobao\.idlecommerce\.splash\.(?:async\.)?ads(?:\/|\?|$) 'try (if ((.data | type) == "object") then (.data |= ((if (.adMap | type) == "object" then .adMap = {} else . end) | (if (.dspList | type) == "array" then .dspList = [] else . end) | (if (.spaceIdMap | type) == "object" then .spaceIdMap = {} else . end) | (if has("realTimeAd") then del(.realTimeAd) else . end) | (if (.cacheAd | type) == "string" then .cacheAd = "" else . end) | (if has("cacheAdInfo") then del(.cacheAdInfo) else . end) | (if (.config | type) == "object" then (.config |= ((if (.shake | type) == "object" then .shake = {} else . end) | (if (.swipe | type) == "object" then .swipe = {} else . end))) else . end) | (if has("hotStartInterval") then .hotStartInterval = 86400 else . end))) else . end) catch .'
+http-response-jq ^https?:\/\/(?:g-)?acs\.m\.goofish\.com(?::(?:80|443))?\/gw\/mtop\.taobao\.idle\.user\.strategy\.list(?:\/|\?|$) 'try (if (try ((.data.strategies | type) == "array") catch false) then (.data.strategies |= map(select(if (type != "object") then true else (try ((.type | type) != "string") catch true) or ((.type != "FLOAT_LAYER") and (.type != "POPUP") and (.type != "MODAL") and (.type != "BANNER")) end))) else . end) catch .'
+http-response-jq ^https?:\/\/(?:g-)?acs\.m\.goofish\.com(?::(?:80|443))?\/gw\/mtop\.taobao\.(?:idlehome\.home\.nextfresh|idle\.local\.home)(?:\/|\?|$) 'try (if (try ((.data.sections | type) == "array") catch false) then (.data.sections |= map(select(if (type != "object") then true else (((try getpath(["data","bizType"]) catch null) == "AD") or ((try getpath(["bizType"]) catch null) == "AD") or ((try getpath(["template","cardEnum"]) catch null) == "ads") or ((try getpath(["template","name"]) catch null) as $n | (if ($n | type) == "string" then ($n | test("advertise|_ad_|ad_card"; "i")) else false end)) | not) end))) else . end) catch .'
+http-response-jq ^https?:\/\/(?:g-)?acs\.m\.goofish\.com(?::(?:80|443))?\/gw\/mtop\.taobao\.idlemtopsearch\.search(?:\/|\?|$) 'try (if (try ((.data.resultList | type) == "array") catch false) then (.data.resultList |= map(select(if (type != "object") then true else (((try getpath(["data","item","main","exContent","isAliMaMaAD"]) catch null) | tostring | ascii_downcase) as $v | (($v != "true") and ($v != "1"))) end))) else . end) catch .'
+http-response-jq ^https?:\/\/(?:g-)?acs\.m\.goofish\.com(?::(?:80|443))?\/gw\/mtop\.taobao\.idle\.item\.buy\.feeds(?:\/|\?|$) 'try (if (try ((.data | type) == "object") catch false) then (.data |= (if ((.sections | type) == "array") then .sections = [] else . end)) else . end) catch .'
+http-response-jq ^https?:\/\/(?:g-)?acs\.m\.goofish\.com(?::(?:80|443))?\/gw\/mtop\.taobao\.idle\.item\.recommend\.list(?:\/|\?|$) 'try (if (try ((.data.cardList | type) == "array") catch false) then (.data.cardList |= map(select(if (type != "object") then true else ((try getpath(["cardData","bizType"]) catch null) != "mamaAD") end))) else . end) catch .'
+http-response-jq ^https?:\/\/(?:g-)?acs\.m\.goofish\.com(?::(?:80|443))?\/gw\/mtop\.taobao\.idle\.playboy\.recommend(?:\/|\?|$) 'try (if (try ((.data.recommends | type) == "array") catch false) then (.data.recommends = []) else . end) catch .'
+
+[MITM]
+hostname = %APPEND% acs.m.goofish.com, g-acs.m.goofish.com

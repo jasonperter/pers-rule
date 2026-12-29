@@ -1,5 +1,5 @@
 #!name=美团去广告
-#!desc=2026.12.21；Shadowrocket专用
+#!desc=2026.12.29；Shadowrocket专用
 
 [Rule]
 DOMAIN,impdsp.meituan.com,REJECT

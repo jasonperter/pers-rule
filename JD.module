@@ -1,25 +1,19 @@
 #!name=京东去广告
-#!desc=2026.12.16；Shadowrocket专用
+#!desc=2026.12.29；Shadowrocket专用
 
 [Rule]
-DOMAIN-SUFFIX,jzt.jd.com,REJECT
-DOMAIN-SUFFIX,img-x.jd.com,REJECT
-DOMAIN-SUFFIX,bdsp.x.jd.com,REJECT
-DOMAIN-SUFFIX,bdsp-x.jd.com,REJECT
-DOMAIN-SUFFIX,dsp-x.jd.com,REJECT
-DOMAIN-SUFFIX,jd.c-ptsp.com.cn,REJECT
-DOMAIN-SUFFIX,janapi.jd.com,REJECT
-DOMAIN-SUFFIX,c-nfa.jd.com,REJECT
-DOMAIN-SUFFIX,cm.jd.com,REJECT
-DOMAIN-SUFFIX,ad.3.cn,REJECT
-DOMAIN,sh.jd.com,REJECT
-DOMAIN,ccc-x.jd.com,REJECT
-DOMAIN-SUFFIX,jddebug.com,REJECT
+AND,((DOMAIN-SUFFIX,jd.com),(PROTOCOL,UDP),(DST-PORT,443)),REJECT-NO-DROP
+DOMAIN,dns.jd.com,REJECT-NO-DROP
+DOMAIN,httpdns.jdcloud.com,REJECT-NO-DROP
 
-DOMAIN,dns.jd.com,REJECT
-IP-CIDR,101.124.19.122/32,REJECT,no-resolve
-IP-CIDR,103.224.222.208/32,REJECT,no-resolve
-IP-CIDR,106.39.206.21/32,REJECT,no-resolve
-IP-CIDR,106.39.206.25/32,REJECT,no-resolve
-IP-CIDR,106.39.206.70/32,REJECT,no-resolve
-IP-CIDR6,2402:db40:5100:1011::5/128,REJECT,no-resolve
+[Header Rewrite]
+http-request ^https?:\/\/api\.m\.jd\.com\/ header-del j-e-c
+http-request ^https?:\/\/api\.m\.jd\.com\/ header-del J-E-C
+http-request ^https?:\/\/api\.m\.jd\.com\/ header-del available-dictionary
+http-request ^https?:\/\/api\.m\.jd\.com\/ header-del Available-Dictionary
+
+[Body Rewrite]
+http-response-jq ^https?:\/\/api\.m\.jd\.com(?::(?:80|443))?\/client\.action\?(?:[^#]*&)?functionId=start(?:&|$) '. as $orig | try (if (type == "object" and (.data | type) == "object") then ((.data |= (if (.images | type) == "array" then .images = [] else . end)) | (if (.data.showTimesDaily | type) == "number" then .data.showTimesDaily = 0 else . end)) else . end) catch $orig'
+
+[MITM]
+hostname = %APPEND% api.m.jd.com

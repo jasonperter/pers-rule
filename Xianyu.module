@@ -1,5 +1,13 @@
 #!name=闲鱼去广告
 #!desc=2026.12.29;Shadowrocket
 
-[MITM]
-hostname = %APPEND% acs.m.goofish.com, g-acs.m.goofish.com
+[Rule]
+AND,((DOMAIN-SUFFIX,goofish.com),(PROTOCOL,UDP),(DST-PORT,443)),REJECT-NO-DROP
+DOMAIN,amdc.m.goofish.com,REJECT
+DOMAIN,amdc.m.taobao.com,REJECT
+URL-REGEX,^http:\/\/[^\/]+\/amdc\/mobileDispatch,REJECT
+URL-REGEX,^https?:\/\/ossgw\.alicdn\.com\/creatives-assets\/,REJECT
+DOMAIN,adashx.m.taobao.com,REJECT
+DOMAIN,adashxgc.ut.taobao.com,REJECT
+DOMAIN,h-adashx.ut.taobao.com,REJECT
+DOMAIN-SUFFIX,goofish.com,DIRECT

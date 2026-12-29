@@ -1,17 +1,21 @@
 #!name=美团去广告
 #!desc=2026.12.21；Shadowrocket专用
 
+[Rule]
+DOMAIN,impdsp.meituan.com,REJECT
+
 [URL Rewrite]
-^https?:\/\/wmapi\.meituan\.com(?::80|443)?\/api\/v\d+\/openscreen(?:\?|$) - reject-dict
-^https?:\/\/wmapi\.meituan\.com(?::80|443)?\/api\/v\d+\/startpicture(?:\?|$) - reject-dict
-^https?:\/\/(?:flowplus|s3plus)\.meituan\.net(?::443)?\/v\d\/mss_\w+\/linglong\/\d+\.(?:gif|jpg|png|mp4)(?:\?|$) - reject-img
-^https?:\/\/img\.meituan\.net(?::443)?\/(?:bizad|brandCpt)\/\w+\.(?:gif|jpg|png|webp)(?:\?|$) - reject-img
+^https?:\/\/wmapi\.meituan\.com(?::(?:80|443))?\/api\/v\d+\/openscreen(?:\?|$) - reject-dict
+^https?:\/\/wmapi\.meituan\.com(?::(?:80|443))?\/api\/v\d+\/startpicture(?:\?|$) - reject-dict
+^https?:\/\/(?:flowplus|s3plus)\.meituan\.net(?::443)?\/v\d\/mss_\w+\/linglong\/[^\/\?]+?\.(?:gif|jpe?g|png|webp|mp4)(?:\?|$) - reject-img
+^https?:\/\/img\.meituan\.net(?::443)?\/(?:bizad|brandCpt|adunion|midas)\/[^\/\?]+?\.(?:gif|jpe?g|png|webp)(?:\?|$) - reject-img
 ^https?:\/\/ddplus\.meituan\.net(?::443)?\/.*\.(?:gif|jpg|png|mp4)(?:\?|$) - reject-img
 ^https?:\/\/s3plus\.meituan\.net(?::443)?\/ocean-blk-index\/index\/blk_conf_\d+\.json(?:\?|$) - reject-dict
 ^https?:\/\/s3plus\.meituan\.net(?::443)?\/v\d\/mss_\w+\/(?:brandcpt-vedio|waimai-alita)\/\w+\.zip(?:\?|$) - reject-dict
 
 [Body Rewrite]
-http-response-jq ^https?:\/\/wmapi\.meituan\.com(?::80|443)?\/api\/v\d+\/loadInfo(?:\?|$) 'try (if (.data?.startpicture? | type) == "object" then (if ((.data.startpicture.ad? | type)=="array") then .data.startpicture.ad=[] else . end) | (if ((.data.startpicture.mk? | type)=="array") then .data.startpicture.mk=[] else . end) elif (.data?.startpicture? | type)=="array" then .data.startpicture=[] else . end) catch .'
+http-response-jq ^https?:\/\/wmapi\.meituan\.com(?::(?:80|443))?\/api\/v\d+\/loadInfo(?:\?|$) 'try (if (type == "object" and ((.data? | type) == "object")) then (.data |= ((if (.startpicture? | type) == "object" then (if (.startpicture.ad? | type) == "array" then .startpicture.ad = [] else . end) | (if (.startpicture.mk? | type) == "array" then .startpicture.mk = [] else . end) elif (.startpicture? | type) == "array" then .startpicture = [] else . end) | (if (.activity_bubble_info? | type) == "object" then .activity_bubble_info.is_show = false else . end) | (if (.product_list_guide? | type) == "object" then .product_list_guide.enable_guide = false else . end) | (if (.intelligent_floating_layer? | type) == "object" then .intelligent_floating_layer.need_show = false else . end))) else . end) catch .'
+http-response-jq ^https?:\/\/wmapi\.meituan\.com(?::(?:80|443))?\/api\/(?:dsp\/getwindows|v\d+\/home\/topbuoy)(?:\?|$) 'try (if (type == "object" and ((.data?.positions? | type) == "array")) then .data.positions |= map(if (.resources? | type) == "array" then .resources = [] else . end) else . end) catch .'
 
 [MITM]
 hostname = %APPEND% wmapi.meituan.com, flowplus.meituan.net, img.meituan.net, s3plus.meituan.net, ddplus.meituan.net

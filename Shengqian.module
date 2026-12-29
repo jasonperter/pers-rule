@@ -1,14 +1,14 @@
 #!name=省钱快报净化
 #!desc=2026.12.28；Shadowrocket专用
 
+[Rule]
+DOMAIN,log.17gwx.com,REJECT
+DOMAIN,sqkbgwxsytvzs.online,REJECT
+
 [URL Rewrite]
-^https:\/\/api\.17gwx\.com\/v2\/base\/app\/ad(?:\?|$) - reject-dict
-^https:\/\/api\.17gwx\.com\/v2\/growth\/popup\/remind(?:\?|$) - reject-dict
-^https:\/\/api\.17gwx\.com\/v2\/recommend\/feed\/list(?:\?|$) - reject-dict
-^https:\/\/api\.17gwx\.com\/v2\/homepage\/feed\/similarList(?:\?|$) - reject-dict
+^http:\/\/api\.17gwx\.com\/v\d+\/(?:base\/app\/ad|growth\/popup\/remind|recommend\/feed\/list|homepage\/feed\/similarList)(?:\?|$) - reject-dict
+^http:\/\/api\.17gwx\.com\/v\d+\/mentor\/testflight\/getupgradereward(?:\?|$) - reject-200
 
 [Body Rewrite]
-http-response-jq ^https:\/\/api\.17gwx\.com\/operate\/elements(?:\?|$) 'try (if (.data? | type) == "object" then .data |= with_entries(select(.key | test("home_mid_many|home_mid_banner_multi|user_center_slide_show_pic|newfeed_detail_oper_middle|main_rebate_banner|zhekou_coupon_detail_oper|zhekou_jdcoupon_detail_oper|zhekou_vipcoupon_detail_oper|zhekou_pddcoupon_detail_oper") | not)) else . end) catch .'
-
-[MITM]
-hostname = %APPEND% api.17gwx.com
+http-response-jq ^http:\/\/api\.17gwx\.com\/operate\/elements(?:\?|$) 'try (if (type == "object" and (.data | type) == "object") then (.data |= with_entries(select((.key | type) == "string" and (.key | test("^(home_mid_many|home_mid_banner_multi|user_center_slide_show_pic|newfeed_detail_oper_middle|main_rebate_banner|zhekou_coupon_detail_oper|zhekou_jdcoupon_detail_oper|zhekou_vipcoupon_detail_oper|zhekou_pddcoupon_detail_oper)$") | not)))) else . end) catch .'
+http-response-jq ^http:\/\/api\.17gwx\.com\/v\d+\/history\/remind\/listV(?:\?|$) 'try (if (type == "object" and (.data | type) == "object" and (.data.recommend_coupon_list | type) == "array") then .data.recommend_coupon_list = [] else . end) catch .'

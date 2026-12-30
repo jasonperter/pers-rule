@@ -32,8 +32,9 @@
   var functionId = "";
   try { functionId = urlMatch ? decodeURIComponent(urlMatch[1]) : ""; } catch (_) {}
 
-  /* 主链路硬跳过：登录 / 购物车 / 订单 / 支付 / 结算 / 地址，一律不解析不重打包 */
-  if (/(?:login|cart|order|pay|settle|address)/i.test(functionId)) { pass(); return; }
+  /* 主链路硬跳过：只跳过登录/购物车/结算/支付/地址这些明确主链路，避免误伤我的页推荐等接口 */
+  var mainChain = /^(?:(?:login|jdLogin|cart|settle|pay)(?:[A-Z].*)?|sendMobileCode|checkLogin|submitOrder|orderSubmit|addressList|addAddress|updateAddress|deleteAddress|getAddressInfo|getAddressList)$/;
+  if (mainChain.test(functionId)) { pass(); return; }
 
   function isObject(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -88,14 +89,10 @@
     if (!Object.prototype.hasOwnProperty.call(object, key)) return false;
     delete object[key]; return true;
   }
-  /* 配置类载荷（含京东全局网络/消息配置）一律不动，守住 basicConfig 红线 */
+  /* 仅 basicConfig 全局配置载荷直接放行；其它响应即使带 JDMessage/JDCart 等字段也照常净化 */
   function isConfigPayload(payload) {
-    return Object.prototype.hasOwnProperty.call(payload, "JDFoundationConfig")
-      || Object.prototype.hasOwnProperty.call(payload, "JDHttpToolKit")
-      || Object.prototype.hasOwnProperty.call(payload, "JDMessage")
-      || Object.prototype.hasOwnProperty.call(payload, "JDCronet")
-      || Object.prototype.hasOwnProperty.call(payload, "JDCart")
-      || Object.prototype.hasOwnProperty.call(payload, "JDSearch");
+    return functionId === "basicConfig"
+      || Object.prototype.hasOwnProperty.call(payload, "JDFoundationConfig");
   }
   function cleanPayload(payload) {
     if (isConfigPayload(payload)) return false;

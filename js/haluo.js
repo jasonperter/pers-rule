@@ -634,8 +634,10 @@ if (hbeIsResp) {
     if (typeof hbeOut.body === "string") {
         if (hbeOut.status && String(hbeOut.status).indexOf("503") !== -1) $done({ status: 503, body: hbeOut.body });
         else $done({ body: hbeOut.body });
-    } else {
+    } else if (typeof $response.body === "string") {
         $done({ body: $response.body });
+    } else {
+        $done($response);
     }
 } else {
     $done({});

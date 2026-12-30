@@ -28,6 +28,27 @@
     "bottomXview", "float", "photoCeiling", "ruleFloat", "searchIcon",
     "topRotate", "tabBarAtmosphere"
   ]);
+  /* 我的页（personinfoBusiness）等个人页推广楼层：取自 JDPure v18 已验证黑名单，保留钱包 simpleCardFloorTN/walletList */
+  var mineAds = new Set([
+    "bigSaleFloor", "conciseBigSaleFloor", "conciseBigSaleTNFloor", "conciseBigSaleFloorTNLarge",
+    "newBigSaleFloor", "newBigSaleFloorTN", "behaviorFloor", "behaviorFloor_v26", "jdmine_behavior_move",
+    "buyOften", "newAttentionCard", "newStyleAttentionCard", "wmAttentionTN", "elder_attention",
+    "newsFloor", "noticeFloor", "plusFloor", "recommendfloor", "recommendFloor", "recommendFloorTN",
+    "iconToolFloor", "joyFloor", "gameFloor", "loanFloor", "financeFloor", "actionTNFloor"
+  ]);
+  /* 我的页楼层内弹窗/浮层/气泡键（JDPure v18 POP 列表） */
+  var popupKeys = [
+    "commonPopup", "commonPopup_dynamic", "floatLayer", "equityTips", "equityWindows", "equityFloatLayer",
+    "page_tips", "page_windows", "vpage_windows", "freqCardInfoList", "lottieFatigue", "lottieFatigueInfo",
+    "sidebarXview", "dialogXview", "tipsXview", "newPlusBlackCard", "plusBlackCard", "studentCard",
+    "titleBarIconBubble", "titleBarIconBubbleHeadGp", "serviceStripInfo"
+  ];
+  /* 我的页楼层 tnData 里的推广卡片/气泡（不含 walletList，保留钱包） */
+  var tnPromoKeys = [
+    "cardList", "cardListStatic", "giftInfo", "lottieList", "lottieFatigue",
+    "redDotList", "bannerList", "tipsInfo", "newsInfo", "concisePlusInfo"
+  ];
+  var rootPopupKeys = ["titleBarIconBubble", "titleBarIconBubbleHeadGp", "equityTips", "equityWindows", "equityFloatLayer"];
   var urlMatch = /[?&]functionId=([^&#]*)/i.exec(String(request.url || ""));
   var functionId = "";
   try { functionId = urlMatch ? decodeURIComponent(urlMatch[1]) : ""; } catch (_) {}
@@ -114,22 +135,27 @@
       changed = clearList(payload, "webViewFloorList") || changed;
     }
     if (Array.isArray(payload.floors)) {
-      var keptFloors = payload.floors.filter(function (floor) { return !floorAds.has(floor && floor.mId); });
+      var keptFloors = payload.floors.filter(function (floor) {
+        if (!floor || typeof floor !== "object") return false;
+        var fid = String(floor.mId || floor.refId || "");
+        return !floorAds.has(fid) && !mineAds.has(fid);
+      });
       if (keptFloors.length !== payload.floors.length) { payload.floors = keptFloors; changed = true; }
       changed = remove(payload, "bannerInfo") || changed;
       for (var i = 0; i < payload.floors.length; i++) {
         var floor = payload.floors[i], data = floor && floor.data;
         if (!isObject(data)) continue;
-        if (floor.mId === "basefloorinfo") {
-          var ks = ["commonPopup", "commonPopup_dynamic", "floatLayer"];
-          for (var j = 0; j < ks.length; j++) changed = remove(data, ks[j]) || changed;
-          var ls = ["commonTips", "commonWindows"];
-          for (var k = 0; k < ls.length; k++) changed = clearList(data, ls[k]) || changed;
-        } else if (floor.mId === "userinfo") {
-          changed = remove(data, "newPlusBlackCard") || changed;
+        /* 弹窗/浮层/气泡键：我的页、订单页、支付页等楼层通用清理 */
+        for (var p = 0; p < popupKeys.length; p++) changed = remove(data, popupKeys[p]) || changed;
+        changed = clearList(data, "commonTips") || changed;
+        changed = clearList(data, "commonWindows") || changed;
+        if (isObject(data.commentRemindInfo)) changed = clearList(data.commentRemindInfo, "infos") || changed;
+        if (isObject(data.tnData)) {
+          for (var t = 0; t < tnPromoKeys.length; t++) changed = remove(data.tnData, tnPromoKeys[t]) || changed;
         }
       }
     }
+    for (var rp = 0; rp < rootPopupKeys.length; rp++) changed = remove(payload, rootPopupKeys[rp]) || changed;
     if (functionId === "getTabHomeInfo" && isObject(payload.result)) {
       changed = remove(payload.result, "iconInfo") || changed;
       changed = remove(payload.result, "roofTop") || changed;
@@ -139,7 +165,7 @@
   function cleanContainer(object, depth) {
     var changed = cleanPayload(object);
     if (depth >= 2) return changed;
-    var keys = ["data", "result"];
+    var keys = ["data", "result", "others"];
     for (var i = 0; i < keys.length; i++) {
       var key = keys[i];
       if (isObject(object[key])) {

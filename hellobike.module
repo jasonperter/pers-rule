@@ -1,5 +1,5 @@
 #!name=哈啰去广告
-#!desc=2026.12.16；Shadowrocket专用
+#!desc=2026.12.30；Shadowrocket专用
 
 [Rule]
 DOMAIN,api-access.pangolin-sdk-toutiao.com,REJECT
@@ -14,3 +14,13 @@ DOMAIN,api-htp.beizi.biz,REJECT
 DOMAIN,sdk.beizi.biz,REJECT
 DOMAIN,marketingapi.hellobike.com,REJECT
 DOMAIN,entertainment.hellobike.com,REJECT
+
+[Script]
+hbeReq = type=http-request,requires-body=1,max-size=-1,timeout=10,pattern=^https?:\/\/api\.hellobike\.com(?::\d+)?\/api(?:\?|$),script-path=https://raw.githubusercontent.com/jasonperter/pers-rule/refs/heads/main/js/haluo.js
+hbeRes = type=http-response,requires-body=1,max-size=-1,timeout=10,pattern=^https?:\/\/api\.hellobike\.com(?::\d+)?\/api(?:\?|$),script-path=https://raw.githubusercontent.com/jasonperter/pers-rule/refs/heads/main/js/haluo.js
+hbeKey = type=http-response,requires-body=1,max-size=-1,timeout=10,pattern=^https?:\/\/api\.hellobike\.com(?::443)?\/secretkey(?:\?|$),script-path=https://raw.githubusercontent.com/jasonperter/pers-rule/refs/heads/main/js/haluo.js
+hbeTpl = type=http-response,requires-body=1,max-size=-1,timeout=10,pattern=^https?:\/\/resource\.51downapp\.cn\/f414fbc17c411b4e986ba8891c738a49\.json(?:\?|$),script-path=https://raw.githubusercontent.com/jasonperter/pers-rule/refs/heads/main/js/haluo.js
+hbeHitch = type=http-response,requires-body=1,max-size=-1,timeout=10,pattern=^https?:\/\/taxiapi\.hellobike\.com(?::443)?\/api(?:\?|$),script-path=https://raw.githubusercontent.com/jasonperter/pers-rule/refs/heads/main/js/haluo.js
+
+[MITM]
+hostname = %APPEND% api.hellobike.com, taxiapi.hellobike.com, resource.51downapp.cn

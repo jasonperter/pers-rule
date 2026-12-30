@@ -3,21 +3,20 @@
   var request = (W && W.$request) ? W.$request : (typeof $request === "object" ? $request : {});
   var response = (W && W.$response) ? W.$response : (typeof $response === "object" ? $response : undefined);
   var done = (W && W.$done) ? W.$done : (typeof $done === "function" ? $done : function () {});
-  var ST = (typeof $persistentStore === "object" && $persistentStore && typeof $persistentStore.read === "function") ? $persistentStore : null;
-  var KEY = "jd_start_post_pending";
 
-  /* Shadowrocket: $done({}) 在响应阶段会吞掉原响应；绝不回传 headers */
+  /* 原样透传原响应，绝不回传 headers */
   function pass() {
     if (response) {
       if (typeof response.body === "string") done({ body: response.body });
       else done(response);
     } else done({});
   }
-  if (!/^https?:\/\/api\.m\.jd\.com(?::443)?\/client\.action(?:\?|$)/i.test(String(request.url || ""))) {
+  if (!response || !/^https?:\/\/api\.m\.jd\.com(?::443)?\/client\.action(?:\?|$)/i.test(String(request.url || ""))) {
     pass(); return;
   }
-  var status = response ? (response.statusCode !== undefined ? Number(response.statusCode) : Number(response.status || 0)) : 0;
-  if (response && status && status !== 200) { pass(); return; }
+  var status = response.statusCode !== undefined ? Number(response.statusCode) : Number(response.status || 0);
+  if (status && status !== 200) { pass(); return; }
+  if (typeof response.body !== "string" || !response.body) { pass(); return; }
 
   var base64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   var floorAds = new Set([
@@ -32,20 +31,9 @@
   var urlMatch = /[?&]functionId=([^&#]*)/i.exec(String(request.url || ""));
   var functionId = "";
   try { functionId = urlMatch ? decodeURIComponent(urlMatch[1]) : ""; } catch (_) {}
-  /* POST body 识别 functionId=start，兼容 form 与 JSON */
-  var reqBody = typeof request.body === "string" ? request.body : "";
-  if (!functionId && reqBody) {
-    var m = /(?:^|&)functionId=([^&#]*)/i.exec(reqBody) || /"functionId"\s*:\s*"([^"]+)"/.exec(reqBody);
-    if (m) try { functionId = decodeURIComponent(m[1]); } catch (_) {}
-  }
-  var isStart = ["start", "startup", "getSplash"].indexOf(functionId) !== -1;
-  if (!response) {
-    try { if (ST) ST.write(isStart ? "1" : null, KEY); } catch (_) {}
-    done({}); return;
-  }
-  var pending = false;
-  try { pending = !!(ST && ST.read(KEY) === "1"); if (ST) ST.write(null, KEY); } catch (_) {}
-  if (typeof response.body !== "string" || !response.body) { pass(); return; }
+
+  /* 主链路硬跳过：登录 / 购物车 / 订单 / 支付 / 结算 / 地址，一律不解析不重打包 */
+  if (/(?:login|cart|order|pay|settle|address)/i.test(functionId)) { pass(); return; }
 
   function isObject(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -53,10 +41,10 @@
   function decodeBase64(text) {
     text = text.replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
     if (!/^[A-Za-z0-9+/]*={0,2}$/.test(text) || text.length % 4 === 1) throw new Error("unsupported base64");
+    var clean = text.replace(/=+$/, "");
     var accumulator = 0, bits = 0, escaped = "";
-    for (var i = 0; i < text.replace(/=+$/, "").length; i++) {
-      var ch = text.replace(/=+$/, "").charAt(i);
-      accumulator = (accumulator << 6) | base64.indexOf(ch);
+    for (var i = 0; i < clean.length; i++) {
+      accumulator = (accumulator << 6) | base64.indexOf(clean.charAt(i));
       bits += 6;
       if (bits >= 8) {
         bits -= 8;
@@ -100,9 +88,22 @@
     if (!Object.prototype.hasOwnProperty.call(object, key)) return false;
     delete object[key]; return true;
   }
+  /* 配置类载荷（含京东全局网络/消息配置）一律不动，守住 basicConfig 红线 */
+  function isConfigPayload(payload) {
+    return Object.prototype.hasOwnProperty.call(payload, "JDFoundationConfig")
+      || Object.prototype.hasOwnProperty.call(payload, "JDHttpToolKit")
+      || Object.prototype.hasOwnProperty.call(payload, "JDMessage")
+      || Object.prototype.hasOwnProperty.call(payload, "JDCronet")
+      || Object.prototype.hasOwnProperty.call(payload, "JDCart")
+      || Object.prototype.hasOwnProperty.call(payload, "JDSearch");
+  }
   function cleanPayload(payload) {
+    if (isConfigPayload(payload)) return false;
     var changed = false;
-    var splash = Array.isArray(payload.images) && (Object.prototype.hasOwnProperty.call(payload, "showTimesDaily") || isStart || pending);
+    /* 开屏：images 数组 + showTimesDaily 键同时存在（或 functionId 明确为 start 系列） */
+    var splash = Array.isArray(payload.images)
+      && (Object.prototype.hasOwnProperty.call(payload, "showTimesDaily")
+        || ["start", "startup", "getSplash"].indexOf(functionId) !== -1);
     if (splash) {
       changed = clearList(payload, "images") || changed;
       if (Object.prototype.hasOwnProperty.call(payload, "showTimesDaily") && Number(payload.showTimesDaily) !== 0) {
@@ -135,18 +136,6 @@
     if (functionId === "getTabHomeInfo" && isObject(payload.result)) {
       changed = remove(payload.result, "iconInfo") || changed;
       changed = remove(payload.result, "roofTop") || changed;
-    }
-    /* 仅置 0 已存在键，绝不碰 encryptTransmission / JDCart.requestEncryption / JDCronet.enc_switch */
-    var monitors = [
-      [payload.JDMessage && payload.JDMessage.socketmonitor, "isSocketEstablishedAhead"],
-      [payload.JDMessage && payload.JDMessage.socketmonitor, "isSocketReport"],
-      [payload.JDHttpToolKit && payload.JDHttpToolKit.httpdns, "httpdns"]
-    ];
-    for (var q = 0; q < monitors.length; q++) {
-      var obj = monitors[q][0], key = monitors[q][1];
-      if (isObject(obj) && Object.prototype.hasOwnProperty.call(obj, key) && Number(obj[key]) !== 0) {
-        obj[key] = 0; changed = true;
-      }
     }
     return changed;
   }

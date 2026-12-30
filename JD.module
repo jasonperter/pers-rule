@@ -1,5 +1,5 @@
 #!name=京东去广告
-#!desc=2026.12.30c；Shadowrocket专用
+#!desc=2026.12.30d；Shadowrocket专用
 
 [Rule]
 AND,((DOMAIN-SUFFIX,jd.com),(PROTOCOL,UDP),(DST-PORT,443)),REJECT-NO-DROP

@@ -2,13 +2,13 @@
 #!desc=2026.12.30;Shadowrocket
 
 [Rule]
+
+AND,((DOMAIN-SUFFIX,goofish.com),(PROTOCOL,UDP),(DST-PORT,443)),REJECT-NO-DROP
 URL-REGEX,^https?:\/\/[^\/]+\/amdc\/mobileDispatch,DIRECT
-
-[URL Rewrite]
-^https?:\/\/g-acs\.m\.goofish\.com(?::(?:80|443))?\/gw\/mtop\.idle\.ad\.expose(?:\/|\?|$) - reject-200
-
-[Body Rewrite]
-http-response-jq ^https?:\/\/g-acs\.m\.goofish\.com(?::(?:80|443))?\/gw\/mtop\.taobao\.idlemtopsearch\.search(?:\/|\?|$) '. as $orig | try (if (try ((.data.resultList | type) == "array") catch false) then (.data.resultList |= map(select(if (type != "object") then true else (((try getpath(["data","item","main","exContent","isAliMaMaAD"]) catch null) | tostring | ascii_downcase) as $v | (($v != "true") and ($v != "1"))) end))) else . end) catch $orig'
-
-[MITM]
-hostname = %APPEND% g-acs.m.goofish.com
+DOMAIN,afpssp.alimama.com,REJECT
+DOMAIN,afpeng.alimama.com,REJECT
+DOMAIN,afptrack.alimama.com,REJECT
+DOMAIN,alimama.alicdn.com,REJECT
+DOMAIN,atanx.alicdn.com,REJECT
+DOMAIN,a.alimama.cn,REJECT
+DOMAIN-SUFFIX,goofish.com,DIRECT

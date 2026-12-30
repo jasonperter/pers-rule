@@ -1,12 +1,10 @@
 #!name=京东去广告
-#!desc=2026.12.30；Shadowrocket专用
+#!desc=2026.12.30b；Shadowrocket专用
 
 [Rule]
 AND,((DOMAIN-SUFFIX,jd.com),(PROTOCOL,UDP),(DST-PORT,443)),REJECT-NO-DROP
 DOMAIN,dns.jd.com,REJECT-NO-DROP
 DOMAIN,httpdns.jdcloud.com,REJECT-NO-DROP
-DOMAIN-SUFFIX,jddebug.com,REJECT
-DOMAIN,sh.jd.com,REJECT
 
 [Header Rewrite]
 http-request ^https?:\/\/api\.m\.jd\.com\/ header-del j-e-c
@@ -19,14 +17,13 @@ http-request ^https?:\/\/api\.m\.jd\.com\/ header-del Available-Dictionary
 ^https?:\/\/api\.m\.jd\.com(?::(?:80|443))?\/client\.action\?(?:[^#]*&)?functionId=(?:queryPagePopWindow|babelGetGuideTips|homeAreaPop)(?:&|$) - reject-dict
 ^https?:\/\/api\.m\.jd\.com(?::(?:80|443))?\/client\.action\?(?:[^#]*&)?functionId=(?:getBubbleInfo|getBubbleFrequencyRuleInfo|cornerCarousel|hourOrder_entrance_bubble)(?:&|$) - reject-dict
 ^https?:\/\/api\.m\.jd\.com(?::(?:80|443))?\/client\.action\?(?:[^#]*&)?functionId=searchBoxWord(?:&|$) - reject-dict
-^https?:\/\/api\.m\.jd\.com(?::(?:80|443))?\/client\.action\?(?:[^#]*&)?functionId=smart_delivery_strategy(?:&|$) - reject-dict
 ^https?:\/\/api\.m\.jd\.com(?::(?:80|443))?\/client\.action\?(?:[^#]*&)?functionId=deliveryReportExposure(?:&|$) - reject-200
 
 [Body Rewrite]
 http-response-jq ^https?:\/\/api\.m\.jd\.com(?::(?:80|443))?\/client\.action\?(?:[^#]*&)?functionId=start(?:&|$) '. as $orig | try (if (type == "object" and (.data | type) == "object") then ((.data |= (if (.images | type) == "array" then .images = [] else . end)) | (if (.data.showTimesDaily | type) == "number" then .data.showTimesDaily = 0 else . end)) else . end) catch $orig'
 
 [Script]
-jdCleanReq = type=http-request,requires-body=1,max-size=-1,timeout=10,pattern=^https?:\/\/api\.m\.jd\.com(?::443)?\/client\.action(?:\?|$),script-path=https://raw.githubusercontent.com/jasonperter/pers-rule/refs/heads/main/js/jd_sr.js
 jdCleanRes = type=http-response,requires-body=1,max-size=-1,timeout=10,pattern=^https?:\/\/api\.m\.jd\.com(?::443)?\/client\.action(?:\?|$),script-path=https://raw.githubusercontent.com/jasonperter/pers-rule/refs/heads/main/js/jd_sr.js
+
 [MITM]
 hostname = %APPEND% api.m.jd.com

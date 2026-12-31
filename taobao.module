@@ -1,24 +1,24 @@
 #!name=淘宝去广告
-#!desc=2026.12.29e；Shadowrocket专用
+#!desc=2026.12.31；Shadowrocket专用
 
 [Rule]
-DOMAIN-SUFFIX,simba.taobao.com,REJECT
-DOMAIN-SUFFIX,simba.m.taobao.com,REJECT
-DOMAIN-SUFFIX,tunion-api.m.taobao.com,REJECT
-DOMAIN-SUFFIX,ai.taobao.com,REJECT
-DOMAIN-SUFFIX,temai.taobao.com,REJECT
-DOMAIN-SUFFIX,re.m.taobao.com,REJECT
-DOMAIN-SUFFIX,re.taobao.com,REJECT
-DOMAIN-SUFFIX,h-adashx.ut.taobao.com,REJECT
-DOMAIN-SUFFIX,adashbc.ut.taobao.com,REJECT
-DOMAIN-SUFFIX,adash-c.ut.taobao.com,REJECT
-DOMAIN-SUFFIX,adashxgc.ut.taobao.com,REJECT
-DOMAIN-SUFFIX,adashx4yt.m.taobao.com,REJECT
-DOMAIN-SUFFIX,m-adash.m.taobao.com,REJECT
-DOMAIN-SUFFIX,adashbc.m.taobao.com,REJECT
-DOMAIN,adashx.m.taobao.com,REJECT
-DOMAIN-SUFFIX,acs4baichuan.m.taobao.com,REJECT
-DOMAIN-SUFFIX,tanx.com,REJECT
+DOMAIN-SUFFIX,simba.taobao.com,REJECT,pre-matching
+DOMAIN-SUFFIX,simba.m.taobao.com,REJECT,pre-matching
+DOMAIN-SUFFIX,tunion-api.m.taobao.com,REJECT,pre-matching
+DOMAIN-SUFFIX,ai.taobao.com,REJECT,pre-matching
+DOMAIN-SUFFIX,temai.taobao.com,REJECT,pre-matching
+DOMAIN-SUFFIX,re.m.taobao.com,REJECT,pre-matching
+DOMAIN-SUFFIX,re.taobao.com,REJECT,pre-matching
+DOMAIN-SUFFIX,h-adashx.ut.taobao.com,REJECT,pre-matching
+DOMAIN-SUFFIX,adashbc.ut.taobao.com,REJECT,pre-matching
+DOMAIN-SUFFIX,adash-c.ut.taobao.com,REJECT,pre-matching
+DOMAIN-SUFFIX,adashxgc.ut.taobao.com,REJECT,pre-matching
+DOMAIN-SUFFIX,adashx4yt.m.taobao.com,REJECT,pre-matching
+DOMAIN-SUFFIX,m-adash.m.taobao.com,REJECT,pre-matching
+DOMAIN-SUFFIX,adashbc.m.taobao.com,REJECT,pre-matching
+DOMAIN,adashx.m.taobao.com,REJECT,pre-matching
+DOMAIN-SUFFIX,acs4baichuan.m.taobao.com,REJECT,pre-matching
+DOMAIN-SUFFIX,tanx.com,REJECT,pre-matching
 
 [URL Rewrite]
 ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.alibaba\.advertisementservice\.getadv - reject-dict

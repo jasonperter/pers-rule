@@ -110,6 +110,57 @@
     if (!Object.prototype.hasOwnProperty.call(object, key)) return false;
     delete object[key]; return true;
   }
+  /* 统一推荐位卡片判定（JDPure v31 isAd） */
+  function isAdItem(it) {
+    if (!it || typeof it !== "object") return false;
+    if (it.isAd === 1 || it.isAd === true || it.isAd === "1" || it.adFlag === 1 || it.adFlag === true || it.adFlag === "1") return true;
+    if (it.ad_info || it.advertInfo || it.adInfo || it.adSource) return true;
+    if (typeof it.clickUrl === "string" && /(?:jzt|img-x|c-nfa|cm|bdsp(?:-x)?|dsp-x)\.jd\.com|ad\.3\.cn/i.test(it.clickUrl)) return true;
+    return /^(?:recommend_surveyPositive|recommend_surveyProfile|recommend_JDUR_interactive|recommend_ad_\w+)$/i.test(String(it.templateId || it.mId || it.refId || it.floorType || it.moduleId || ""));
+  }
+  /* 统一推荐位 uniformRecommend*（京东各页「推荐卡片」都走这套）：按 JDPure v31 去广告卡/惊喜券，正常商品卡保留 */
+  function cleanRecommend(payload) {
+    var changed = false;
+    var fid = functionId;
+    if (fid === "uniformRecommend6" && Array.isArray(payload.wareInfoList)) {
+      if (payload.wareInfoList.length) { payload.wareInfoList = []; changed = true; }
+      if (payload.hasNext === true) { payload.hasNext = false; changed = true; }
+      if (typeof payload.title === "string" && payload.title) { payload.title = ""; changed = true; }
+      if (typeof payload.dmTitle === "string" && payload.dmTitle) { payload.dmTitle = ""; changed = true; }
+      return changed;
+    }
+    if (fid === "uniformRecommend") {
+      var msg = (payload.tabTnInfo && JSON.stringify(payload.tabTnInfo).indexOf("recommend_message_tab") !== -1)
+        || ("userFlagInfo" in payload && "isRetry" in payload && "title" in payload);
+      if (msg) {
+        if (Array.isArray(payload.wareInfoList) && payload.wareInfoList.length) { payload.wareInfoList = []; changed = true; }
+        if (Array.isArray(payload.tabs) && payload.tabs.length) { payload.tabs = []; changed = true; }
+        if (payload.hasNext === true) { payload.hasNext = false; changed = true; }
+        if (Object.prototype.hasOwnProperty.call(payload, "interactiveTab")) { delete payload.interactiveTab; changed = true; }
+        return changed;
+      }
+    }
+    if (!Array.isArray(payload.wareInfoList) || !payload.wareInfoList.length) return false;
+    var home = /^uniformRecommend9[a-z]?$/.test(fid);
+    var list = payload.wareInfoList;
+    var kept = list.filter(function (it) {
+      if (!it || isAdItem(it)) return false;
+      if (it.isMonetized === true || it.isMonetized === "true" || it.isMonetized === "True") return false;
+      if (String(it.itemType) === "66") return false;
+      if (home && String(it.isStoreGoods) === "1") return false;
+      return true;
+    });
+    if (kept.length !== list.length) { payload.wareInfoList = kept; changed = true; }
+    if (home) {
+      for (var i = 0; i < payload.wareInfoList.length; i++) {
+        var item = payload.wareInfoList[i];
+        if (item && typeof item === "object" && item.jumpUrlType === "rec_mini") {
+          delete item.jumpUrlType; delete item.jumpDesUrl; delete item.isJumpApp; changed = true;
+        }
+      }
+    }
+    return changed;
+  }
   /* 仅 basicConfig 全局配置载荷直接放行；其它响应即使带 JDMessage/JDCart 等字段也照常净化 */
   function isConfigPayload(payload) {
     return functionId === "basicConfig"
@@ -156,6 +207,7 @@
       }
     }
     for (var rp = 0; rp < rootPopupKeys.length; rp++) changed = remove(payload, rootPopupKeys[rp]) || changed;
+    if (/^uniformRecommend/.test(functionId)) changed = cleanRecommend(payload) || changed;
     if (functionId === "getTabHomeInfo" && isObject(payload.result)) {
       changed = remove(payload.result, "iconInfo") || changed;
       changed = remove(payload.result, "roofTop") || changed;

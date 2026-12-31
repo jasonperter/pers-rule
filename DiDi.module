@@ -1,5 +1,5 @@
 #!name=滴滴净化
-#!desc=2026.12.31；Shadowrocket专用
+#!desc=2026.12.31.3；Shadowrocket专用
 
 [Rule]
 DOMAIN,gwp.xiaojukeji.com,REJECT,pre-matching
@@ -15,6 +15,10 @@ DOMAIN,adtrack.xiaojukeji.com,REJECT,pre-matching
 ^https:\/\/api\.udache\.com\/gulfstream\/porsche\/v\d\/pSFCHomePage(?:\?|$) - reject-dict
 ^https:\/\/htwkop-st\.xiaojukeji\.com(?::443)?\/gateway\?api=cms\.htw\.delivery\.batch - reject-dict
 ^https:\/\/freight\.xiaojukeji\.com(?::443)?\/gateway\?api=freight\.d\.core\.multiDisplayV\d - reject-dict
+
+^https?:\/\/ct\.xiaojukeji\.com\/agent\/v3\/feeds(?:\?|$) - reject-dict
+^https?:\/\/conf\.diditaxi\.com\.cn\/dynamic\/conf(?:\?|$) - reject-dict
+^https?:\/\/as\.xiaojukeji\.com\/ep\/as\/conf\?(?:[^#]*&)?ns=daijia-front(?:&|$) - reject-dict
 
 [Body Rewrite]
 http-response-jq ^https:\/\/as\.xiaojukeji\.com\/ep\/as\/toggles\? '. as $orig | try (.data |= map(select(.name != "isUseNetConnectivity") | .assign.args.rootca_pin = 0 | .assign.args.sni_list = {})) catch $orig'
@@ -34,5 +38,8 @@ http-response-jq ^https:\/\/poi\.map\.xiaojukeji\.com\/mapapi\/startinfo\?api_ve
 http-response-jq ^https:\/\/poi\.map\.xiaojukeji\.com\/mapapi\/poiinfo\?product_id '. as $orig | try (delpaths([["rec_destination"]])) catch $orig'
 http-response-jq ^https:\/\/common\.diditaxi\.com\.cn\/user_common\/itineraryList\? '. as $orig | try (del(.data.tab_nav[]?.tab_param)) catch $orig'
 
+http-response-jq ^https?:\/\/api\.udache\.com\/gulfstream\/passenger-center\/v2\/other\/pInTripLayout(?:\?|$) '. as $orig | try (if (type == "object") then (if ((.data?.order_components? | type) == "array") then .data.order_components |= map(if type == "object" then (if (.name? == "passenger_common_casper") then empty else . end) else . end) else . end) else . end) catch $orig'
+http-response-jq ^https?:\/\/common\.diditaxi\.com\.cn\/common\/v\d\/usercenter\/me(?:\?|$) '. as $orig | try (if type != "object" then . else ((.data?.cards? // null) as $cards | if ($cards | type) != "array" then . else (.data.cards |= (map(if type != "object" then . elif (.title as $t | (["天天领福利","金融服务","更多服务","企业服务","安全中心"] | index($t)) != null) then empty elif (.tag? == "wallet") then ((if (.items? | type) == "array" then .items |= map(if type == "object" then (if .title == "优惠券" then . else empty end) else . end) else . end) | (if ((.card_type? == 4) and ((.bottom_items? | type) == "array")) then .bottom_items |= map(if type == "object" then (if (.title as $t | (["省钱套餐","天天神券"] | index($t)) != null) then . else empty end) else . end) else . end)) else . end))) end) end) catch $orig'
+
 [MITM]
-hostname = %APPEND% as.xiaojukeji.com, conf.diditaxi.com.cn, common.diditaxi.com.cn, res.xiaojukeji.com, api.udache.com, daijia.kuaidadi.com, htwkop-st.xiaojukeji.com, htwkop.xiaojukeji.com, freight.xiaojukeji.com, poi.map.xiaojukeji.com
+hostname = %APPEND% as.xiaojukeji.com, conf.diditaxi.com.cn, common.diditaxi.com.cn, res.xiaojukeji.com, api.udache.com, daijia.kuaidadi.com, htwkop-st.xiaojukeji.com, htwkop.xiaojukeji.com, freight.xiaojukeji.com, poi.map.xiaojukeji.com, ct.xiaojukeji.com, ct.xiaojukeji.com

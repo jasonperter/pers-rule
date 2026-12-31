@@ -1,77 +1,77 @@
 #!name=优酷去广告
-#!desc=2026.12.30；Shadowrocket专用
+#!desc=2026.12.31；Shadowrocket专用
 
 [Rule]
 DOMAIN,push.m.youku.com,DIRECT
 DOMAIN,un-acs.youku.com,DIRECT
 DOMAIN,dorangesource.alicdn.com,DIRECT
-DOMAIN-SUFFIX,partner.uc.cn,REJECT
-DOMAIN-SUFFIX,ubixioe.com,REJECT
-DOMAIN-SUFFIX,uczzd.cn,REJECT
-DOMAIN-SUFFIX,ranfenghd.com,REJECT
-DOMAIN-SUFFIX,bgg.baidu.com,REJECT
-DOMAIN,h-adashx.ut.taobao.com,REJECT
-DOMAIN,nbsdk-baichuan.alicdn.com,REJECT
-DOMAIN,adsmind.ugdtimg.com,REJECT
-DOMAIN,youku-acs.m.taobao.com,REJECT
-DOMAIN-SUFFIX,adx-core.youku.com,REJECT
-DOMAIN-SUFFIX,adx-open-service.youku.com,REJECT
-DOMAIN,rhdc-acs.youku.com,REJECT
-DOMAIN,yk-ssp.ad.youku.com,REJECT
-DOMAIN,ykad-data.youku.com,REJECT
-DOMAIN,cad.youku.com,REJECT
-DOMAIN,ad.mobile.youku.com,REJECT
-DOMAIN-SUFFIX,ad.api.3g.tudou.com,REJECT
-DOMAIN-SUFFIX,ad.api.3g.youku.com,REJECT
-DOMAIN-SUFFIX,ad.api.mobile.youku.com,REJECT
-DOMAIN-SUFFIX,gamex.mobile.youku.com,REJECT
-DOMAIN,m.atm.youku.com,REJECT
-DOMAIN,mc.atm.youku.com,REJECT
-DOMAIN,amdc.m.youku.com,REJECT
-DOMAIN-SUFFIX,p.l.youku.com,REJECT
-DOMAIN-SUFFIX,r.l.youku.com,REJECT
-DOMAIN-SUFFIX,v.l.youku.com,REJECT
-DOMAIN-SUFFIX,p-log.ykimg.com,REJECT
-DOMAIN-SUFFIX,s.p.youku.com,REJECT
-DOMAIN-SUFFIX,tdrec.youku.com,REJECT
-DOMAIN-SUFFIX,zconfig.alibabausercontent.com,REJECT
+DOMAIN-SUFFIX,partner.uc.cn,REJECT,pre-matching
+DOMAIN-SUFFIX,ubixioe.com,REJECT,pre-matching
+DOMAIN-SUFFIX,uczzd.cn,REJECT,pre-matching
+DOMAIN-SUFFIX,ranfenghd.com,REJECT,pre-matching
+DOMAIN-SUFFIX,bgg.baidu.com,REJECT,pre-matching
+DOMAIN,h-adashx.ut.taobao.com,REJECT,pre-matching
+DOMAIN,nbsdk-baichuan.alicdn.com,REJECT,pre-matching
+DOMAIN,adsmind.ugdtimg.com,REJECT,pre-matching
+DOMAIN,youku-acs.m.taobao.com,REJECT,pre-matching
+DOMAIN-SUFFIX,adx-core.youku.com,REJECT,pre-matching
+DOMAIN-SUFFIX,adx-open-service.youku.com,REJECT,pre-matching
+DOMAIN,rhdc-acs.youku.com,REJECT,pre-matching
+DOMAIN,yk-ssp.ad.youku.com,REJECT,pre-matching
+DOMAIN,ykad-data.youku.com,REJECT,pre-matching
+DOMAIN,cad.youku.com,REJECT,pre-matching
+DOMAIN,ad.mobile.youku.com,REJECT,pre-matching
+DOMAIN-SUFFIX,ad.api.3g.tudou.com,REJECT,pre-matching
+DOMAIN-SUFFIX,ad.api.3g.youku.com,REJECT,pre-matching
+DOMAIN-SUFFIX,ad.api.mobile.youku.com,REJECT,pre-matching
+DOMAIN-SUFFIX,gamex.mobile.youku.com,REJECT,pre-matching
+DOMAIN,m.atm.youku.com,REJECT,pre-matching
+DOMAIN,mc.atm.youku.com,REJECT,pre-matching
+DOMAIN,amdc.m.youku.com,REJECT,pre-matching
+DOMAIN-SUFFIX,p.l.youku.com,REJECT,pre-matching
+DOMAIN-SUFFIX,r.l.youku.com,REJECT,pre-matching
+DOMAIN-SUFFIX,v.l.youku.com,REJECT,pre-matching
+DOMAIN-SUFFIX,p-log.ykimg.com,REJECT,pre-matching
+DOMAIN-SUFFIX,s.p.youku.com,REJECT,pre-matching
+DOMAIN-SUFFIX,tdrec.youku.com,REJECT,pre-matching
+DOMAIN-SUFFIX,zconfig.alibabausercontent.com,REJECT,pre-matching
 
 # ── 广告图 CDN：封面图若出现裂图，优先放开这一条 ──
-DOMAIN-SUFFIX,l.ykimg.com,REJECT
+DOMAIN-SUFFIX,l.ykimg.com,REJECT,pre-matching
 
 # ── HTTPDNS：若播放首屏变慢或卡顿，先放开这一条（可能引发重试）──
-DOMAIN,httpdns.alicdn.com,REJECT
+DOMAIN,httpdns.alicdn.com,REJECT,pre-matching
 
 # ── 测试环境域名，无实际影响 ──
-DOMAIN-SUFFIX,test.ott.youku.com,REJECT
+DOMAIN-SUFFIX,test.ott.youku.com,REJECT,pre-matching
 
 # ── 运营与会员相关：会员购买、签到、活动异常时优先怀疑这三条 ──
-DOMAIN-SUFFIX,iyes.youku.com,REJECT
-DOMAIN,youku-crm-product.youku.com,REJECT
-DOMAIN,pre-acs.youku.com,REJECT
+DOMAIN-SUFFIX,iyes.youku.com,REJECT,pre-matching
+DOMAIN,youku-crm-product.youku.com,REJECT,pre-matching
+DOMAIN,pre-acs.youku.com,REJECT,pre-matching
 
 # ── 弹幕服务：封掉后没有弹幕。需要弹幕就解除注释 ──
 # DOMAIN,dr-danmu.youku.com,REJECT
 # DOMAIN,group-ssl-danmu-ori.youku.com,REJECT
 
 # ── 投屏校验：投屏/DLNA 异常时优先注释这两行 ──
-DOMAIN,vali-g1.cp31.ott.cibntv.net,REJECT
-DOMAIN,vali-ugc.cp31.ott.cibntv.net,REJECT
+DOMAIN,vali-g1.cp31.ott.cibntv.net,REJECT,pre-matching
+DOMAIN,vali-ugc.cp31.ott.cibntv.net,REJECT,pre-matching
 
 [URL Rewrite]
 ^https?:\/\/acs\.youku\.com\/gw\/mtop\.youku\.(?:pisp\.scripts\.get|xspace\.play\.position\.preload\.query|xspace\.poplayer\.position\.query) - reject-dict
 
 [Body Rewrite]
-http-response-jq ^https?:\/\/push\.m\.youku\.com\/collect-api\/get_push_interval_config_wx\? '. as $orig | try (if (.data? | type) == "object" then del(.data.tipContent, .data.tipContentNew) else . end) catch $orig'
+http-response-jq ^https?:\/\/push\.m\.youku\.com\/collect-api\/get_push_interval_config_wx\? '. as $orig | try (if (type == "object") then (if (.data? | type) == "object" then del(.data.tipContent, .data.tipContentNew) else . end) else . end) catch $orig'
 http-response-jq ^https?:\/\/acs\.youku\.com\/gw\/mtop\.youku\.columbus\.gateway\.new\.execute '. as $orig | try (if ((.data["2019030100"]?.data? | type) == "object") then .data["2019030100"].data |= ( (if ((.data?.global? | type) == "object") and ((.data.global.PHONE_DETAIL_TOP_TAB?.pageTabs? | type) == "array") then .data.global.PHONE_DETAIL_TOP_TAB.pageTabs |= map(select(.code as $c | (["detail","planet"] | index($c)) != null)) else . end) | (if ((.nodes? | type) == "array") and ((.nodes | length) > 0) then (if (.nodes | length) == 1 then .nodes[0] |= ( if (.typeName == "NORMAL") then (if ((.nodes? | type) == "array") then .nodes |= map(select(.typeName as $t | (["PHONE_CHD_AGE_DETAIL_2","PHONE_CHILD_SERIES_A","PHONE_CHILD_STAR_A","PHONE_DEFALT_SCROLL_C","Phone运营banner","播放页触达组件","播放页广告组件","播放页会员引导组件","播放页活动组件","播放页全屏播后推荐组件","播放页少儿品牌专区组件","播放页推荐组件","播放页用户触达组件","播放页有料不能停组件","球区自动化组件","优酷购"] | index($t)) == null)) else . end) elif (.typeName == "FEED_CHILD_DRAWER_PAGINATION" or .typeName == "FEED_DRAWER_PAGINATION") then (if has("nodes") then .nodes = [] else . end) else . end ) else .nodes = [] end) else . end) ) else . end) catch $orig'
 http-response-jq ^https?:\/\/acs\.youku\.com\/gw\/mtop\.youku\.columbus\.home\.feed '. as $orig | try (if ((.data["2019061000"]?.data?.nodes? | type) == "array") then .data["2019061000"].data.nodes |= map( if (.typeName == "PHONE_FEED_CARD_GROUP") and ((.nodes? | type) == "array") then .nodes |= map(select(.typeName != "PHONE_FEED_CARD_S_AD" and .typeName != "PHONE_H_UC_AD")) else . end ) else . end) catch $orig'
 http-response-jq ^https?:\/\/acs\.youku\.com\/gw\/mtop\.youku\.columbus\.home\.query '. as $orig | try (if ((.data["2019061000"]?.data? | type) == "object") then .data["2019061000"].data |= ( (if ((.data?.indexPositionResult? | type) == "array") and ((.data.indexPositionResult | length) > 0) then .data.indexPositionResult = [] else . end) | (if ((.nodes? | type) == "array") and ((.nodes | length) > 0) then .nodes |= map( if ((.data?.nodeKey? | type) == "string") and ((.data.nodeKey as $nk | ([ "CHILD", "COMIC2", "20230929GREATWORKMFK" ] | index($nk))) != null) then empty else (if ((.data?.indexPositionResult? | type) == "array") and ((.data.indexPositionResult | length) > 0) then .data.indexPositionResult = [] else . end) | (if (.data?.refreshImg? != null) then del(.data.refreshImg) else . end) | (if ((.nodes? | type) == "array") and ((.nodes | length) > 0) then .nodes |= map( (if ((.data?.crmSale? | type) == "object") then del(.data.crmSale) else . end) | (if (.typeName == "UC广告抽屉" or .typeName == "橱窗广告") then empty elif (.id == 31476) then (if ((.data?.keywords? | type) == "array") and ((.data.keywords | length) > 0) then del(.data.keywords) else . end) elif (.id == 35505 or .id == 37335) then empty else (if ((.nodes? | type) == "array") and ((.nodes | length) > 0) then .nodes |= map( if (.typeName == "PHONE_FEED_CARD_B_AD" or .typeName == "PHONE_FEED_CARD_S_AD" or .typeName == "PHONE_H_UC_AD" or .typeName == "PHONE_IMG_A" or .typeName == "PHONE_YK_AD_BANNER") then empty elif (.id == 272768) then empty else (if ((.nodes? | type) == "array") and ((.nodes | length) > 0) then .nodes |= map( select((.typeName != "PHONE_FEED_CARD_S_AD") and (((.data? // {}) | has("ad")) | not)) ) else . end) end ) else . end) end) ) else . end) end ) else . end) ) else . end) catch $orig'
 http-response-jq ^https?:\/\/acs\.youku\.com\/gw\/mtop\.youku\.columbus\.uc\.query '. as $orig | try (if ((.data["2019061000"]?.data?.nodes? | type) == "array") and ((.data["2019061000"].data.nodes | length) > 0) then .data["2019061000"].data.nodes[0] |= ( if ((.nodes? | type) == "array") and ((.nodes | length) > 0) then .nodes |= map( if (.id == 32133 or .id == 32775 or .id == 22570 or .id == 35942 or .id == 36014 or .id == 38466) then empty elif (.id == 28912) then (if ((.nodes? | type) == "array") and ((.nodes | length) > 0) then .nodes |= map(select(.id != 110429)) else . end) elif (.id == 36015) then (if ((.nodes? | type) == "array") and ((.nodes | length) > 0) then .nodes[0] |= (if ((.nodes? | type) == "array") and ((.nodes | length) > 0) then .nodes |= map(select(.id as $i | ([683367,683368,683372,683502] | index($i)) != null)) else . end) else . end) else . end ) else . end ) else . end) catch $orig'
 http-response-jq ^https?:\/\/acs\.youku\.com\/gw\/mtop\.youku\.columbus\.ycp\.query '. as $orig | try (if ((.data["2019061000"]?.data?.nodes? | type) == "array") and ((.data["2019061000"].data.nodes | length) > 0) then .data["2019061000"].data.nodes[0] |= ( if ((.nodes? | type) == "array") and ((.nodes | length) > 0) then .nodes |= map( if (.id == 23242) then (if ((.nodes? | type) == "array") and ((.nodes | length) > 0) then .nodes |= map(select((.typeName != "COMPONENT_YCP_NOTICE") and (.id != 113941))) else . end) elif (.id == 23243) then (if ((.nodes? | type) == "array") and ((.nodes | length) > 0) then .nodes |= map(select(.id != -1000)) else . end) else . end ) else . end ) else . end) catch $orig'
-http-response-jq ^https?:\/\/acs\.youku\.com\/gw\/mtop\.youku\.haidai\.lantern\.appconfig\.get '. as $orig | try (if ((.data?.model?.configInfo?.bottomNavigate?.data?.bottomTabList? | type) == "array") then .data.model.configInfo.bottomNavigate.data.bottomTabList |= (map(select(.type as $t | (["HOME","NEW_UCENTER","VIP_MEMBER"] | index($t)) != null)) | to_entries | map(.value.menuIndex = (.key + 1)) | map(.value)) else . end) catch $orig'
-http-response-jq ^https?:\/\/acs\.youku\.com\/gw\/mtop\.youku\.huluwa\.dispatcher\.youthmode\.config2 '. as $orig | try (if ((.data? | type) == "object") and (.data | has("result")) and (.data.result != null) then .data.result = {} else . end) catch $orig'
-http-response-jq ^https?:\/\/un-acs\.youku\.com\/gw\/mtop\.youku\.play\.ups\.appinfo\.get '. as $orig | try (if ((.data?.data? | type) == "object") then del(.data.data.ad, .data.data.watermark, .data.data.ykad) else . end) catch $orig'
-http-response-jq ^https?:\/\/acs\.youku\.com\/gw\/mtop\.youku\.soku\.yksearch '. as $orig | try (if ((.data?.nodes? | type) == "array") then .data.nodes |= map(select(type == "object" and has("data"))) else . end) catch $orig'
+http-response-jq ^https?:\/\/acs\.youku\.com\/gw\/mtop\.youku\.haidai\.lantern\.appconfig\.get '. as $orig | try (if (type == "object") then (if ((.data?.model?.configInfo?.bottomNavigate?.data?.bottomTabList? | type) == "array") then .data.model.configInfo.bottomNavigate.data.bottomTabList |= (map(select(.type as $t | (["HOME","NEW_UCENTER","VIP_MEMBER"] | index($t)) != null)) | to_entries | map(.value.menuIndex = (.key + 1)) | map(.value)) else . end) else . end) catch $orig'
+http-response-jq ^https?:\/\/acs\.youku\.com\/gw\/mtop\.youku\.huluwa\.dispatcher\.youthmode\.config2 '. as $orig | try (if (type == "object") then (if ((.data? | type) == "object") and (.data | has("result")) and (.data.result != null) then .data.result = {} else . end) else . end) catch $orig'
+http-response-jq ^https?:\/\/un-acs\.youku\.com\/gw\/mtop\.youku\.play\.ups\.appinfo\.get '. as $orig | try (if (type == "object") then (if ((.data?.data? | type) == "object") then del(.data.data.ad, .data.data.watermark, .data.data.ykad) else . end) else . end) catch $orig'
+http-response-jq ^https?:\/\/acs\.youku\.com\/gw\/mtop\.youku\.soku\.yksearch '. as $orig | try (if (type == "object") then (if ((.data?.nodes? | type) == "array") then .data.nodes |= map(select(type == "object" and has("data"))) else . end) else . end) catch $orig'
 
 [MITM]
 hostname = %APPEND% acs.youku.com, push.m.youku.com, un-acs.youku.com

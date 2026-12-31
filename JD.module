@@ -3,8 +3,8 @@
 
 [Rule]
 AND,((DOMAIN-SUFFIX,jd.com),(PROTOCOL,UDP),(DST-PORT,443)),REJECT-NO-DROP
-DOMAIN,dns.jd.com,REJECT-NO-DROP
-DOMAIN,httpdns.jdcloud.com,REJECT-NO-DROP
+DOMAIN,dns.jd.com,REJECT-NO-DROP,pre-matching
+DOMAIN,httpdns.jdcloud.com,REJECT-NO-DROP,pre-matching
 
 [Header Rewrite]
 http-request ^https?:\/\/api\.m\.jd\.com\/ header-del j-e-c
@@ -25,7 +25,7 @@ http-request ^https?:\/\/api\.m\.jd\.com\/ header-del Available-Dictionary
 http-response-jq ^https?:\/\/api\.m\.jd\.com(?::(?:80|443))?\/client\.action\?(?:[^#]*&)?functionId=start(?:&|$) '. as $orig | try (if (type == "object" and (.data | type) == "object") then ((.data |= (if (.images | type) == "array" then .images = [] else . end)) | (if (.data.showTimesDaily | type) == "number" then .data.showTimesDaily = 0 else . end)) else . end) catch $orig'
 
 [Script]
-jdCleanRes = type=http-response,requires-body=1,max-size=-1,timeout=10,pattern=^https?:\/\/api\.m\.jd\.com(?::443)?\/client\.action(?:\?|$),script-path=https://raw.githubusercontent.com/jasonperter/pers-rule/refs/heads/main/js/jd_sr.js
+jdCleanRes = type=http-response,requires-body=1,max-size=-1,timeout=10,engine=webview,pattern=^https?:\/\/api\.m\.jd\.com(?::443)?\/client\.action(?:\?|$),script-path=https://raw.githubusercontent.com/jasonperter/pers-rule/refs/heads/main/js/jd_sr.js
 
 [MITM]
 hostname = %APPEND% api.m.jd.com

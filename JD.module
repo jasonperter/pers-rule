@@ -1,10 +1,11 @@
 #!name=京东去广告
-#!desc=2026.12.31；Shadowrocket专用
+#!desc=2026.12.31.3；Shadowrocket专用
 
 [Rule]
 AND,((DOMAIN-SUFFIX,jd.com),(PROTOCOL,UDP),(DST-PORT,443)),REJECT-NO-DROP
 DOMAIN,dns.jd.com,REJECT-NO-DROP,pre-matching
 DOMAIN,httpdns.jdcloud.com,REJECT-NO-DROP,pre-matching
+DOMAIN-SUFFIX,jddebug.com,REJECT,pre-matching
 
 [Header Rewrite]
 http-request ^https?:\/\/api\.m\.jd\.com\/ header-del j-e-c

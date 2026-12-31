@@ -1,5 +1,5 @@
 #!name=拼多多去广告净化
-#!desc=2026.12.31；Shadowrocket专用
+#!desc=2026.12.31.3；Shadowrocket专用
 
 [Rule]
 DOMAIN,titan.pinduoduo.com,REJECT,pre-matching
@@ -15,6 +15,7 @@ DOMAIN,meta.pinduoduo.com,REJECT,pre-matching
 DOMAIN,ta.yangkeduo.com,REJECT,pre-matching
 DOMAIN,th.yangkeduo.com,REJECT,pre-matching
 DOMAIN,meta.yangkeduo.com,REJECT,pre-matching
+DOMAIN,sdk.1rtb.net,REJECT,pre-matching
 
 # DOMAIN,cdl-1.pddpic.com,REJECT
 # DOMAIN,cdl-p2.pddpic.com,REJECT
@@ -26,7 +27,7 @@ AND,((DOMAIN,api.pinduoduo.com),(PROTOCOL,UDP),(DST-PORT,443)),REJECT-NO-DROP
 AND,((DOMAIN,m.pinduoduo.net),(PROTOCOL,UDP),(DST-PORT,443)),REJECT-NO-DROP
 
 [URL Rewrite]
-(?i)^https?:\/\/api\.pinduoduo\.com(?::443)?\/api\/cappuccino\/splash(?:\/|\?|$) - reject-dict
+(?i)^https?:\/\/api\.(?:pinduoduo|yangkeduo)\.com(?::443)?\/api\/cappuccino\/splash(?:\/|\?|$) - reject-dict
 (?i)^https?:\/\/api\.pinduoduo\.com(?::443)?\/api\/aquarius\/hungary\/global\/app_popup\/?(?:\?[^#]*)?$ - reject-dict
 (?i)^https?:\/\/api\.pinduoduo\.com(?::443)?\/api\/flow\/hungary\/window\/global\/?(?:\?[^#]*)?$ - reject-dict
 (?i)^https?:\/\/api\.pinduoduo\.com(?::443)?\/api\/growth\/nagato\/app\/index\/gather\/?(?:\?[^#]*)?$ - reject-dict
@@ -54,10 +55,13 @@ AND,((DOMAIN,m.pinduoduo.net),(PROTOCOL,UDP),(DST-PORT,443)),REJECT-NO-DROP
 (?i)^https?:\/\/api\.pinduoduo\.com(?::443)?\/api\/barrow\/query\/?(?:\?[^#]*)?$ - reject-dict
 (?i)^https?:\/\/api\.pinduoduo\.com(?::443)?\/api\/pdd_live_moore_main_lego\/?(?:\?[^#]*)?$ - reject-dict
 
+(?i)^https?:\/\/api\.pinduoduo\.com(?::443)?\/api\/leporis\/notification\/clear_tab_red_dot\/?(?:\?[^#]*)?$ - reject-dict
+(?i)^https?:\/\/api\.pinduoduo\.com(?::443)?\/api\/social\/mall\/follow\/hot\/recommend\/?(?:\?[^#]*)?$ - reject-dict
+(?i)^https?:\/\/api\.pinduoduo\.com(?::443)?\/api\/xrec\/goods_rec\/pay_after_use_v2\/?(?:\?[^#]*)?$ - reject-dict
 [Body Rewrite]
-http-response-jq (?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/alexa\/homepage\/hub(?:\/[^?#]*)?(?:\?[^#]*)?$ '(. as $original | try (delpaths([["result","dy_module","irregular_banner_dy"]])) catch $original) | (. as $original | try (delpaths([["result","icon_set"]])) catch $original) | (. as $original | try (delpaths([["result","search_bar_hot_query"]])) catch $original) | (. as $original | try (if (.result.bottom_tabs | type) == "array" then .result.bottom_tabs |= map(. as $item | try (select((.link == "index.html") or (.link == "chat_list.html") or (.link == "personal.html"))) catch $item) else . end | if (.result.buffer_bottom_tabs | type) == "array" then .result.buffer_bottom_tabs |= map(. as $item | try (select((.link == "index.html") or (.link == "chat_list.html") or (.link == "personal.html"))) catch $item) else . end | if (.result.all_top_opts | type) == "array" then .result.all_top_opts |= map(if type == "object" then del(.selected_image,.image,.height,.width) else . end) else . end) catch $original)'
+http-response-jq (?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/alexa\/homepage\/hub(?:\/[^?#]*)?(?:\?[^#]*)?$ '(. as $original | try (delpaths([["result","dy_module","irregular_banner_dy"]])) catch $original) | (. as $original | try (delpaths([["result","icon_set"]])) catch $original) | (. as $original | try (delpaths([["result","search_bar_hot_query"]])) catch $original) | (. as $original | try (if (.result.bottom_tabs | type) == "array" then .result.bottom_tabs |= map(. as $item | try (select((.link == "index.html") or (.link == "chat_list.html") or (.link == "personal.html"))) catch $item) else . end | if (.result.buffer_bottom_tabs | type) == "array" then .result.buffer_bottom_tabs |= map(. as $item | try (select((.link == "index.html") or (.link == "chat_list.html") or (.link == "personal.html"))) catch $item) else . end | if (.result.all_top_opts | type) == "array" then .result.all_top_opts = [] else . end | if (.result.module_order | type) == "array" then .result.module_order |= map(if type == "object" then (if (.module_name as $m | (["irregular_banner","ad_module","timeline"] | index($m)) != null) then empty else . end) else . end) else . end) catch $original)'
 http-response-jq (?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/search\/?(?:\?[^#]*)?$ '(. as $original | try (delpaths([["expansion"]])) catch $original)'
-http-response-jq (?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/philo\/personal\/hub\/?(?:\?[^#]*)?$ '(. as $original | try (delpaths([["monthly_card_entrance"]])) catch $original) | (. as $original | try (delpaths([["personal_center_style_v2_vo"]])) catch $original) | (. as $original | try (delpaths([["icon_set","icons"]])) catch $original) | (. as $original | try (delpaths([["icon_set","top_personal_icons"]])) catch $original) | (. as $original | try (delpaths([["personal_banner"]])) catch $original)'
+http-response-jq (?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/philo\/personal\/hub\/?(?:\?[^#]*)?$ '(. as $original | try (delpaths([["monthly_card_entrance"]])) catch $original) | (. as $original | try (delpaths([["personal_center_style_v2_vo"]])) catch $original) | (. as $original | try (delpaths([["icon_set","icons"]])) catch $original) | (. as $original | try (delpaths([["icon_set","top_personal_icons"]])) catch $original) | (. as $original | try (delpaths([["personal_banner"]])) catch $original) | (. as $original | try (delpaths([["title_bar_items"]])) catch $original)'
 http-response-jq (?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/oak\/integration\/render\/?(?:\?[^#]*)?$ '(. as $original | try (delpaths([["bottom_section_list"]])) catch $original) | (. as $original | try (delpaths([["ui","bottom_section"]])) catch $original) | (. as $original | try (delpaths([["ui","live_section","float_info"]])) catch $original)'
 http-response-jq (?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/caterham\/v3\/query\/order_detail_group\/?(?:\?[^#]*)?$ '(. as $original | try (delpaths([["data","goods_list"]])) catch $original)'
 http-response-jq (?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/order\/ '(. as $original | try (delpaths([["marketing_banner_vo"]])) catch $original) | (. as $original | try (delpaths([["shipping","banner_above_recommend"]])) catch $original)'
@@ -72,4 +76,4 @@ http-response ^https?:\/\/api\.pinduoduo\.com(?::443)?\/(?:search|order)(?:\/|\?
 http-response ^https?:\/\/api\.pinduoduo\.com(?::443)?\/(?:search|order)(?:\/|\?|$) header-add Cache-Control no-store
 
 [MITM]
-hostname = %APPEND% api.pinduoduo.com, m.pinduoduo.net
+hostname = %APPEND% api.pinduoduo.com, api.yangkeduo.com, m.pinduoduo.net

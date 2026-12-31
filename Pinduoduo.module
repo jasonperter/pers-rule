@@ -1,20 +1,20 @@
 #!name=拼多多去广告净化
-#!desc=2026.12.19；Shadowrocket专用
+#!desc=2026.12.31；Shadowrocket专用
 
 [Rule]
-DOMAIN,titan.pinduoduo.com,REJECT
-DOMAIN,xg.pinduoduo.com,REJECT
-DOMAIN,apm.pinduoduo.com,REJECT
-DOMAIN,apm-a.pinduoduo.com,REJECT
-DOMAIN,th.pinduoduo.com,REJECT
-DOMAIN,th-a.pinduoduo.com,REJECT
-DOMAIN,th-b.pinduoduo.com,REJECT
-DOMAIN,ta.pinduoduo.com,REJECT
-DOMAIN,ta-a.pinduoduo.com,REJECT
-DOMAIN,meta.pinduoduo.com,REJECT
-DOMAIN,ta.yangkeduo.com,REJECT
-DOMAIN,th.yangkeduo.com,REJECT
-DOMAIN,meta.yangkeduo.com,REJECT
+DOMAIN,titan.pinduoduo.com,REJECT,pre-matching
+DOMAIN,xg.pinduoduo.com,REJECT,pre-matching
+DOMAIN,apm.pinduoduo.com,REJECT,pre-matching
+DOMAIN,apm-a.pinduoduo.com,REJECT,pre-matching
+DOMAIN,th.pinduoduo.com,REJECT,pre-matching
+DOMAIN,th-a.pinduoduo.com,REJECT,pre-matching
+DOMAIN,th-b.pinduoduo.com,REJECT,pre-matching
+DOMAIN,ta.pinduoduo.com,REJECT,pre-matching
+DOMAIN,ta-a.pinduoduo.com,REJECT,pre-matching
+DOMAIN,meta.pinduoduo.com,REJECT,pre-matching
+DOMAIN,ta.yangkeduo.com,REJECT,pre-matching
+DOMAIN,th.yangkeduo.com,REJECT,pre-matching
+DOMAIN,meta.yangkeduo.com,REJECT,pre-matching
 
 # DOMAIN,cdl-1.pddpic.com,REJECT
 # DOMAIN,cdl-p2.pddpic.com,REJECT
@@ -22,8 +22,8 @@ DOMAIN,meta.yangkeduo.com,REJECT
 
 AND,((URL-REGEX,^http:\/\/[0-9.]+\/d),(USER-AGENT,*com.xunmeng.pinduoduo*)),REJECT
 AND,((URL-REGEX,^http:\/\/\[[0-9a-fA-F:]+\]\/d),(USER-AGENT,*com.xunmeng.pinduoduo*)),REJECT
-AND,((DOMAIN,api.pinduoduo.com),(PROTOCOL,UDP),(DST-PORT,443)),REJECT
-AND,((DOMAIN,m.pinduoduo.net),(PROTOCOL,UDP),(DST-PORT,443)),REJECT
+AND,((DOMAIN,api.pinduoduo.com),(PROTOCOL,UDP),(DST-PORT,443)),REJECT-NO-DROP
+AND,((DOMAIN,m.pinduoduo.net),(PROTOCOL,UDP),(DST-PORT,443)),REJECT-NO-DROP
 
 [URL Rewrite]
 (?i)^https?:\/\/api\.pinduoduo\.com(?::443)?\/api\/cappuccino\/splash(?:\/|\?|$) - reject-dict

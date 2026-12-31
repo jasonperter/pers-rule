@@ -1,9 +1,12 @@
 #!name=省钱快报净化
-#!desc=2026.12.30；Shadowrocket专用
+#!desc=2026.12.30.3；Shadowrocket专用
 
 [Rule]
-DOMAIN,log.17gwx.com,REJECT
-DOMAIN,sqkbgwxsytvzs.online,REJECT
+DOMAIN,log.17gwx.com,REJECT,pre-matching
+DOMAIN,sqkbgwxsytvzs.online,REJECT,pre-matching
+DOMAIN,api-access.pangolin-sdk-toutiao.com,REJECT,pre-matching
+DOMAIN,mi.gdt.qq.com,REJECT,pre-matching
+DOMAIN,open.e.kuaishou.com,REJECT,pre-matching
 
 [URL Rewrite]
 ^http:\/\/api\.17gwx\.com\/v\d+\/(?:base\/app\/ad|growth\/popup\/remind|recommend\/feed\/list|homepage\/feed\/similarList)(?:\?|$) - reject-dict
